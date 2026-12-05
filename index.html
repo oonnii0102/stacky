@@ -1,0 +1,953 @@
+<title>클린 가계부</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 연회색 바탕 위에 흰 카드, 굵은 숫자가 주인공. 하단에 한 줄 빠른 입력 바 */
+:root {
+  --bg: #EFEFF3; --card: #FFFFFF; --ink: #111114; --sub: #6E6E76; --line: #ECECF0;
+  --accent: #2E6BEA; --on-accent: #FFFFFF; --warn: #D64545; --scrim: rgba(0,0,0,.35);
+  --serif: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --sans: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000; --card: #1C1C1E; --ink: #F2F2F7; --sub: #98989F; --line: #2C2C2E;
+    --accent: #4C8DFF; --on-accent: #FFFFFF; --warn: #FF6B6B; --scrim: rgba(0,0,0,.6); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --card: #1C1C1E; --ink: #F2F2F7; --sub: #98989F; --line: #2C2C2E;
+  --accent: #4C8DFF; --on-accent: #FFFFFF; --warn: #FF6B6B; --scrim: rgba(0,0,0,.6); color-scheme: dark;
+}
+/* 에스프레소 모드: 그레이지 바탕에 갈색 포인트, 큰 숫자는 세리프 */
+:root[data-theme="espresso"] {
+  --bg: #DDD8D0; --card: #ECE8E1; --ink: #1F1B18; --sub: #6B6358; --line: #CBC5BB;
+  --accent: #3A2A20; --on-accent: #ECE8E1; --warn: #A5543A; --scrim: rgba(31,27,24,.4); color-scheme: light;
+  --serif: 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+}
+:root[data-theme="espresso"] .title h1, :root[data-theme="espresso"] .big, :root[data-theme="espresso"] .mcard .mid-num,
+:root[data-theme="espresso"] .monthnav .mid b, :root[data-theme="espresso"] .stats b { font-weight: 500; }
+:root[data-theme="espresso"] .card, :root[data-theme="espresso"] .list, :root[data-theme="espresso"] .mcard, :root[data-theme="espresso"] .seg { box-shadow: none; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main {
+  max-width: 480px; margin: 0 auto; min-height: 100vh;
+  padding-block: 28px 190px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+.title { display: flex; justify-content: space-between; align-items: flex-end; }
+.title h1 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: -.01em; }
+.title span { font-size: 12px; color: var(--sub); }
+.monthnav { display: flex; justify-content: space-between; align-items: center; }
+.monthnav .mid { text-align: center; }
+.monthnav .mid small { display: block; font-size: 12px; color: var(--sub); }
+.monthnav .mid b { font: 700 24px/1.2 var(--serif); }
+.circle { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+.card { background: var(--card); border-radius: 28px; padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 4px; }
+.card .lbl { font-size: 13px; color: var(--sub); }
+.big { font: 700 40px/1.3 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.big u, .mid-num u { text-decoration: none; font: 400 .4em var(--serif); margin-left: 2px; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 10px; overflow: hidden; }
+.bar.thick { height: 8px; border-radius: 4px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--sub); margin-top: 8px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--card); border-radius: 16px; }
+.seg button { flex: 1; padding: 11px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--sub); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.gt { font-size: 12px; color: var(--sub); padding-left: 4px; margin-top: 4px; }
+.list { background: var(--card); border-radius: 24px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); min-height: 60px; }
+.row:last-child { border-bottom: 0; }
+.row label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row .nm { font-weight: 500; }
+.row .sm { font-size: 12px; color: var(--sub); }
+.row .am { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.row.done .nm { text-decoration: line-through; color: var(--sub); }
+.row.done .am { color: var(--sub); }
+.row .warn { color: var(--warn); }
+input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--sub); flex: none; margin: 0; position: relative; cursor: pointer; }
+input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+input[type=checkbox]:checked::after { content: ""; position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.num { width: 112px; font: inherit; font-weight: 500; text-align: right; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.mcard { border-radius: 28px; padding: 22px; background: var(--card); display: flex; flex-direction: column; gap: 4px; }
+.mcard.em { background: var(--accent); color: var(--on-accent); }
+.mcard.em .lbl, .mcard.em .meta, .mcard.em .sm { color: var(--on-accent); opacity: .75; }
+.mcard h2 { margin: 0; font-size: 14px; font-weight: 500; }
+.mcard .mid-num { font: 700 32px/1.3 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mcard hr { border: 0; height: 1px; background: currentColor; opacity: .2; margin: 10px 0 8px; }
+.ln { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair .card { border-radius: 22px; padding: 18px; }
+.pair .big { font-size: 22px; }
+.sec { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.sec:last-child { border-bottom: 0; }
+.sec .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.note { font-size: 11px; color: var(--sub); padding-left: 4px; }
+.tapc { cursor: pointer; }
+.row label.ckl { flex: none; padding: 8px 6px 8px 0; margin: -8px 0; }
+.opn { cursor: pointer; }
+.tag { font-style: normal; font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: var(--bg); color: var(--accent); vertical-align: 1px; }
+.dsum { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+.dsum b { color: var(--fg); font-weight: 500; }
+.addbtn { background: var(--accent); color: var(--on-accent); border-radius: 14px; padding: 14px; font-weight: 500; font-size: 15px; }
+.field.incrow { display: flex; flex-direction: row; gap: 8px; align-items: center; }
+.field.incrow .del { flex: none; }
+.incrow input:first-child { flex: 1; min-width: 0; }
+.incrow input:nth-child(2) { width: 120px !important; flex: none; }
+.row.tap { cursor: pointer; }
+.topbar { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+.gear { width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--sub); display: grid; place-items: center; }
+.back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--accent); padding: 8px 4px; align-self: flex-start; }
+.grip { width: 30px; height: 40px; display: grid; place-items: center; color: var(--sub); touch-action: none; cursor: grab; flex: none; border-radius: 8px; background: var(--bg); }
+.mcard.em .grip { background: rgba(255,255,255,.18); color: var(--on-accent); }
+.mrow.dragging { opacity: .85; background: var(--bg); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); position: relative; z-index: 5; }
+.ghost { align-self: flex-start; font-size: 12px; color: var(--sub); text-decoration: underline; padding: 8px 4px; }
+.fab { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 56px; height: 56px; border-radius: 28px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(58,42,32,.28); }
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+nav .in { width: 100%; max-width: 480px; display: flex; }
+nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--sub); padding: 4px 0; }
+nav button[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 5; }
+.sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 32px 32px 0 0; padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.sheet .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
+.sheet h2 { margin: 0; font: 500 22px/1.3 var(--serif); }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > label, .field > span { font-size: 12px; color: var(--sub); }
+.field input[type=text], .field input[type=number] { font: inherit; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 10px 16px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--sub); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.save { background: var(--accent); color: var(--on-accent); border-radius: 18px; padding: 17px; font-size: 16px; font-weight: 500; }
+.save:disabled { opacity: .4; cursor: default; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stats b { font: 600 20px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+.stats b u { text-decoration: none; font: 400 12px var(--sans); margin-left: 2px; }
+.lp { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.lp::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0; background: var(--accent); }
+.lp.pressing::after { width: 100%; transition: width 2s linear; }
+.del { width: 32px; height: 32px; border-radius: 50%; color: var(--sub); font-size: 20px; line-height: 1; flex: none; }
+.fab { z-index: 4; }
+.fab svg { transition: transform .2s; }
+.fab.open svg { transform: rotate(45deg); }
+.card, .list, .mcard, .seg { box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+.row.lp::after { bottom: 0; }
+.mcard.lp::after { left: 22px; bottom: 6px; }
+.mv { display: flex; flex-direction: column; gap: 2px; flex: none; }
+.mv button, .pen { width: 30px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--sub); background: var(--bg); flex: none; }
+.pen { height: 32px; width: 34px; }
+button:disabled { opacity: .3; cursor: default; }
+.row.edit { gap: 10px; }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.mrow .mn { flex: 1; min-width: 0; }
+.mrow.done .mn, .mrow.done .ma { opacity: .6; }
+.mrow.done .mn { text-decoration: line-through; }
+.mrow.medit { cursor: default; gap: 10px; }
+.mrow input[type=checkbox] { width: 22px; height: 22px; }
+.mrow input[type=checkbox]:checked::after { left: 7px; top: 3px; }
+.mcard.em input[type=checkbox] { border-color: var(--on-accent); }
+.mcard.em input[type=checkbox]:checked { background: var(--on-accent); border-color: var(--on-accent); }
+.mcard.em input[type=checkbox]:checked::after { border-color: var(--accent); }
+.mcard.em .mv button, .mcard.em .pen, .mcard.em .mh button { background: rgba(255,255,255,.18); color: var(--on-accent); }
+.mcard h2 { display: flex; justify-content: space-between; align-items: center; }
+.mh, .gbtn { display: flex; gap: 6px; }
+.mh button, .gbtn button { width: 32px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--card); color: var(--sub); }
+.mcard .mh button { background: var(--bg); }
+.flipwrap { perspective: 1400px; }
+.flipper { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,.2,.2,1); }
+.flipper > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flipper > .back { transform: rotateY(180deg); }
+.flipper.flip { transform: rotateY(180deg); }
+.flipper:not(.flip) > .back, .flipper.flip > .front { pointer-events: none; }
+.back textarea { font: inherit; font-size: 14px; line-height: 1.5; width: 100%; resize: none; border: 0; border-radius: 14px; padding: 14px; background: var(--bg); color: var(--ink); margin-top: 8px; flex: 1; min-height: 120px; }
+@media (prefers-reduced-motion: reduce) { .flipper { transition: none; } }
+.bk { font: inherit; font-size: 12px; width: 100%; resize: vertical; border: 0; border-radius: 14px; padding: 12px; background: var(--bg); color: var(--ink); margin: 6px 0; }
+.addcard { width: 100%; padding: 14px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--sub); font-size: 13px; font-weight: 500; }
+.bcard { background: var(--card); border-radius: 30px; padding: 30px 33px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; text-align: left; box-shadow: 0 3px 20px rgba(0,0,0,.05); }
+.bcard h2 { margin: 0; font-size: 22px; font-weight: 500; }
+.bcard.back textarea { font-size: 18px; min-height: 150px; }
+.bcard .more { align-self: flex-start; font-size: 16px; font-weight: 500; color: var(--accent); padding: 6px 0; }
+.bcard .bn { font-size: 22px; font-weight: 500; }
+.bcard .bamt { font: 700 36px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.bcard .bamt u { font-size: 21px; text-decoration: none; font-weight: 500; margin-left: 2px; }
+.bcard .bs { font-size: 18px; color: var(--sub); }
+.bcard .bar { height: 12px; border-radius: 6px; margin-top: 2px; }
+.gedit { display: flex; justify-content: space-between; align-items: center; }
+.editbar .et { flex: 1; font-size: 13px; color: var(--sub); min-width: 0; }
+.qgo.wide { width: auto; padding: 0 18px; border-radius: 99px; font-weight: 500; font-size: 14px; }
+.save.dng { background: none; color: var(--warn); border: 1px solid var(--line); }
+.empty { padding: 18px; font-size: 13px; color: var(--sub); text-align: center; }
+.fabback { position: fixed; inset: 0; z-index: 3; }
+.qwrap { position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 480px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; gap: 10px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.qbar { flex: 1; min-width: 0; height: 54px; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 99px; padding: 0 8px 0 20px; box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+.qbar:focus-within { outline: 2px solid var(--accent); }
+.qbar input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; color: var(--ink); outline: none; }
+.qgo { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.qplus { width: 54px; height: 54px; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; flex: none; box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+.qplus svg { transition: transform .2s; }
+.qplus.open svg { transform: rotate(45deg); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(154px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 13px; z-index: 6; max-width: calc(100% - 40px); text-align: center; }
+.fabmenu { position: fixed; z-index: 4; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(154px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.fabmenu button { background: var(--card); color: var(--ink); border-radius: 99px; padding: 14px 22px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.field input[type=date] { font: inherit; padding: 13px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; min-height: 50px; }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .25s; } }
+</style>
+
+<main id="app"></main>
+<nav aria-label="메뉴"><div class="in" id="nav"></div></nav>
+<div id="sheet"></div>
+
+<script>
+/* ===== 1. 기본 데이터 (노션에서 읽은 값. 위시/예산 금액은 예시) ===== */
+const PLAN = [
+  { id: 'loan', name: '대출 이자', amount: 50000, day: 5, method: '송금', group: '집 생활비' },
+  { id: 'rent', name: '월세', amount: 500000, day: 22, method: '송금', group: '집 생활비' },
+  { id: 'mgmt', name: '관리비', amount: 200000, day: 'end', method: '송금', group: '집 생활비' },
+  { id: 'net', name: '인터넷', amount: 20000, day: 'end', method: '송금', group: '집 생활비' },
+  { id: 'gas', name: '도시가스', amount: 40000, day: 'end', method: '송금', group: '집 생활비' },
+  { id: 'water', name: '정수기', amount: 15000, day: 'end', method: '카드', group: '집 생활비' },
+  { id: 'live', name: '생활비', amount: 300000, day: null, method: '계좌', group: '집 생활비' },
+  { id: 'etf1', name: 'ETF 적립 A', amount: 200000, day: null, method: '계좌', group: '저축·투자' },
+  { id: 'etf2', name: 'ETF 적립 B', amount: 100000, day: null, method: '계좌', group: '저축·투자' }
+];
+const METHODS = ['송금', '카드', '계좌'];
+const METHOD_TITLE = { '송금': '송금할 돈', '카드': '카드 결제 예정', '계좌': '내 계좌에서 나갈 돈' };
+const DAYS = [['5일', 5], ['22일', 22], ['말일', 'end'], ['날짜 미정', null]];
+const GROUPS = ['집 생활비', '저축·투자'];
+
+const ASSETS = [
+  { id: 'isa', c: 'k3', n: 'ISA', meta: '증권사 · 월 50만원', v: 0, kind: 'invest' },
+  { id: 'cma', c: 'k4', n: 'CMA', meta: '증권사 · 월 30만원', v: 0, kind: 'save' },
+  { id: 'bs', n: '투자 계좌', meta: '투자', v: 0, kind: 'invest' },
+  { id: 'ym', c: 'k2', n: '적금', meta: '은행 · 월 30만원', v: 0, kind: 'save' },
+  { id: 'cs', c: 'k1', n: '주택청약', meta: '은행 · 월 10만원', v: 0, kind: 'save' }
+];
+const LOAN = { balance: 0, deposit: 1, interest: 0, name: '대출' };
+
+const DEBTS = [
+  { id: 'p', n: '친구', base: 0, total: 0, rows: [] }
+];
+const LENT_DEFAULT = {};
+
+const CONTRIB = [
+  { id: 'k1', n: '주택청약', a: 100000, meta: '매월' },
+  { id: 'k2', n: '적금', a: 300000, meta: '매월' },
+  { id: 'k3', n: 'ISA', a: 500000, meta: '매월 · ETF 포함' },
+  { id: 'k4', n: 'CMA', a: 300000, meta: '매월' }
+];
+const ETF = [
+  { n: 'ETF A', pct: 60, m: 200000, acc: 0, col: 'var(--accent)' },
+  { n: 'ETF B', pct: 40, m: 100000, acc: 0, col: 'var(--sub)' }
+];
+const MATURITY = [];
+
+const WISH = [];
+const BUDGET = [];
+
+/* ===== 2. 저장 (이 기기 안에만 보관) ===== */
+const KEY = 'budget-app-v2';
+const now = new Date();
+const FRESH = () => ({
+  checks: {},
+  actual: {}, extra: [], spends: [], lent: { ...LENT_DEFAULT }, wishSaved: {}, wishBought: {}, spent: {}
+});
+function mk(y, m) { return y + '-' + String(m).padStart(2, '0'); }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !S.checks) S = FRESH();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+/* 구분·결제수단 목록, 항목 순서, 수정한 내용을 담는 칸을 채워 둬요 */
+function ensure() {
+  S.spends = S.spends || []; S.groups = S.groups || GROUPS.slice(); S.methods = S.methods || METHODS.slice();
+  S.edits = S.edits || {}; S.hidden = S.hidden || {}; S.income = S.income || {}; if (!S.budget) S.budget = { live: true };
+  S.methodSec = S.methodSec || {}; S.memo = S.memo || {};
+  if (S.saveSec == null) S.saveSec = S.groups.includes('저축·투자') ? '저축·투자' : S.groups[S.groups.length - 1];
+  /* ETF 월 40만원은 ISA 납입에 포함되어 있으니 따로 세지 않아요 */
+  if (!S.etfMerged) { S.hidden.etf1 = true; S.hidden.etf2 = true; S.etfMerged = true; }
+  /* 자산 기준 잔액: 처음 한 번, 지금 보이는 금액에서 이미 체크된 납입을 뺀 값을 저장해 둬요 */
+  if (!S.assetBase) { S.assetBase = {}; ASSETS.forEach(a => { S.assetBase[a.id] = a.v == null ? 0 : a.v - contribSum(a.c); }); }
+  const all = PLAN.concat(S.extra);
+  if (!S.order) {
+    const rank = p => typeof p.day === 'number' ? p.day : p.day === 'end' ? 31 : 99;
+    S.order = all.slice().sort((a, b) => rank(a) - rank(b)).map(p => p.id);
+  }
+  all.forEach(p => { if (!S.order.includes(p.id)) S.order.push(p.id); });
+}
+ensure();
+
+/* ===== 3. 화면 상태 ===== */
+let cur = { y: now.getFullYear(), m: now.getMonth() + 1 };
+const flipped = {};
+let backupText = '', bkConfirm = false;
+let tab = 'month', sub = 'method', sheet = null, prevTab = 'month', detailId = null, fabOpen = false, editing = null, editMode = null;
+const CATS = ['식비', '교통', '쇼핑', '문화·취미', '의료', '기타'];
+
+/* ===== 4. 계산 도우미 ===== */
+/* 체크된 매달 납입(월 이동과 상관없이 모두)의 합. 체크를 풀면 자동으로 빠져요 */
+function contribSum(cid) {
+  const c = CONTRIB.find(x => x.id === cid); if (!c) return 0;
+  return Object.keys(S.checks).filter(k => S.checks[k] && k.endsWith('|' + cid)).length * c.a;
+}
+const INCOME_DEFAULT = {};
+/* 한 달 수입 목록: [{n:이름, a:금액}]. 옛 형식(숫자 하나)도 읽어요 */
+function incomeList(ym) {
+  const v = S.income[ym];
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'number') return [{ n: '월급', a: v }];
+  return (INCOME_DEFAULT[ym] || [['월급', 3000000]]).map(([n, a]) => ({ n, a }));
+}
+const incomeOf = ym => sum(incomeList(ym).map(r => Number(r.a) || 0));
+const loanBal = () => S.loanBal == null ? LOAN.balance : S.loanBal;
+const assetVal = a => (S.assetBase[a.id] || 0) + contribSum(a.c);
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const sum = a => a.reduce((x, y) => x + y, 0);
+const key = id => mk(cur.y, cur.m) + '|' + id;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const big = (n, cls = 'big') => `<span class="${cls}">${won(n)}<u>원</u></span>`;
+const lastDay = () => new Date(cur.y, cur.m, 0).getDate();
+const dayOf = it => it.day === 'end' ? lastDay() : (it.day || 99);
+const dayLabel = it => it.day === 'end' ? '말일' : it.day ? it.day + '일' : '날짜 미정';
+const dday = ([y, m, d]) => 'D-' + Math.max(0, Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000));
+const bar = (ratio, thick) => `<div class="bar${thick ? ' thick' : ''}"><i style="width:${Math.max(0, Math.min(100, ratio * 100))}%"></i></div>`;
+
+/* 수정 내용(S.edits)을 덧씌우고, 삭제한 항목(S.hidden)은 뺀 전체 항목 */
+function allItems() { return PLAN.concat(S.extra).filter(p => !S.hidden[p.id]).map(p => ({ ...p, ...(S.edits[p.id] || {}) })); }
+const orderIdx = id => { const i = S.order.indexOf(id); return i < 0 ? 999 : i; };
+const gOf = e => S.groups.includes(e.group) ? e.group : S.groups[0];
+const isSpendable = p => !/저축|투자/.test(p.group);
+const secOf = m => S.groups.includes(S.methodSec[m]) ? S.methodSec[m] : S.groups[0];
+const secOfSave = () => S.groups.includes(S.saveSec) ? S.saveSec : S.groups[S.groups.length - 1];
+const spendItems = () => { const b = allItems().filter(p => S.budget[p.id] && isSpendable(p)); return b.length ? b : allItems().filter(isSpendable); };
+function entries() {
+  const ym = mk(cur.y, cur.m);
+  return allItems().map(it => {
+    const k = key(it.id), paid = !!S.checks[k], actual = S.actual[k] ?? it.amount;
+    const spentSum = sum(S.spends.filter(s => s.item === it.id && s.date.startsWith(ym)).map(s => s.amount));
+    return { ...it, paid, actual, spentSum, out: paid ? actual : spentSum, rem: paid ? 0 : Math.max(0, it.amount - spentSum) };
+  }).sort((a, b) => orderIdx(a.id) - orderIdx(b.id));
+}
+const itemName = id => (allItems().find(p => p.id === id) || { name: '삭제된 항목' }).name;
+function moveInScope(id, dir, scope, sv) {
+  const ids = entries().filter(e => scope === 'g' ? gOf(e) === sv : e.method === sv).map(e => e.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  const a = S.order.indexOf(ids[i]), b = S.order.indexOf(ids[j]);
+  [S.order[a], S.order[b]] = [S.order[b], S.order[a]];
+}
+function swapIn(arr, v, dir) { const i = arr.indexOf(v), j = i + dir; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+const todayStr = () => mk(now.getFullYear(), now.getMonth() + 1) + '-' + String(now.getDate()).padStart(2, '0');
+
+const ICON = {
+  budget: '<circle cx="11" cy="11" r="8"/><path d="M11 3v8h8"/>',
+  month: '<circle cx="11" cy="11" r="8.2"/><path d="M7.4 11.3l2.5 2.5 4.7-5"/>',
+  assets: '<rect x="3" y="5.5" width="16" height="11.5" rx="2.5"/><path d="M3 9.5h16M14.5 13.2h2"/>',
+  lent: '<path d="M15.5 6.5l-9 9M6.5 9.5v6h6"/>',
+  invest: '<path d="M3 15l5-5 3 3 7-7M13.5 6H18v4.5"/>',
+  wish: '<path d="M11 17.8S3.6 13.6 3.6 8.6A3.9 3.9 0 0 1 11 6.8a3.9 3.9 0 0 1 7.4 1.8c0 5-7.4 9.2-7.4 9.2z"/>'
+};
+const svg = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+const TABS = [['month', '이번 달'], ['budget', '예산'], ['assets', '자산'], ['lent', '받을 돈'], ['invest', '투자'], ['wish', '위시']];
+
+/* ===== 5. 화면 그리기 ===== */
+function checkRow(o) {
+  if (o.id && o.budget) return `<div class="row ${o.paid ? 'done' : ''} ${o.lp ? 'lp' : ''}" ${o.lp ? `data-lp="${o.lp}"` : ''}><label class="ckl"><input type="checkbox" data-chk="${o.k}" ${o.paid ? 'checked' : ''} aria-label="${esc(o.name)} 완료"></label>
+    <span class="tx opn" data-detail="${o.id}" role="button" tabindex="0"><span class="nm">${esc(o.name)} <i class="tag">예산</i></span><span class="sm">${esc(o.meta)}</span></span>
+    <span class="am opn" data-detail="${o.id}">${won(o.paid && o.actual != null ? o.actual : o.amount)}원</span></div>`;
+  return `<div class="row ${o.paid ? 'done' : ''} ${o.lp ? 'lp' : ''}" ${o.lp ? `data-lp="${o.lp}"` : ''}><label>
+    <input type="checkbox" data-chk="${o.k}" ${o.paid ? 'checked' : ''} aria-label="${esc(o.name)} 완료">
+    <span class="tx"><span class="nm">${esc(o.name)}</span><span class="sm">${esc(o.meta)}</span></span></label>
+    <span class="am">${won(o.paid && o.actual != null ? o.actual : o.amount)}원</span></div>`;
+}
+
+const budgetCard = (total, left, paidSum) => `<section class="card"><span class="lbl">집·생활비 예산</span>${big(total)}${bar(total ? (total - left) / total : 0)}
+      <div class="stats"><div><span class="lbl">아직 나가지 않은 돈</span><b>${won(left)}<u>원</u></b></div>
+        <div><span class="lbl">나간 돈</span><b>${won(paidSum)}<u>원</u></b></div></div></section>`;
+function monthView() {
+  const list = entries();
+  const total = sum(list.map(e => e.amount)), left = sum(list.map(e => e.rem)), paidSum = sum(list.map(e => e.out));
+  const head = `
+    ${topbar()}
+    <div class="monthnav"><button class="circle" data-go="-1" aria-label="이전 달">${chev('l')}</button>
+      <div class="mid"><small>${cur.y}</small><b>${cur.m}월</b></div>
+      <button class="circle" data-go="1" aria-label="다음 달">${chev('r')}</button></div>
+    <section class="card tapc" data-edit-income="1" role="button" tabindex="0"><span class="lbl">이번 달 총 월급 · 누르면 수정</span>${big(incomeOf(mk(cur.y, cur.m)))}
+      <span class="sm lbl">${incomeList(mk(cur.y, cur.m)).map(r => esc(r.n || '수입') + ' ' + won(Number(r.a) || 0)).join(' · ')}</span>
+      <div class="stats"><div><span class="lbl">집·생활비 + 저축·투자</span><b>${won(total + sum(CONTRIB.map(c => c.a)))}<u>원</u></b></div>
+        <div><span class="lbl">${incomeOf(mk(cur.y, cur.m)) - total - sum(CONTRIB.map(c => c.a)) < 0 ? '부족한 돈' : '아직 안 쪼갠 돈'}</span><b>${won(Math.abs(incomeOf(mk(cur.y, cur.m)) - total - sum(CONTRIB.map(c => c.a))))}<u>원</u></b></div></div></section>
+    <div class="seg" role="group" aria-label="보기">
+      <button data-sub="method" aria-pressed="${sub === 'method'}">통장별</button>
+      <button data-sub="list" aria-pressed="${sub === 'list'}">체크리스트</button></div>`;
+  const body = sub === 'list' ? listBody(list) : methodGrouped(list);
+  const ym = mk(cur.y, cur.m);
+  const sp = S.spends.filter(s => s.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  const spList = sp.length ? `<div class="gt">지출 내역</div><div class="list">${sp.map(s => `<div class="row"><span class="tx"><span class="nm">${esc(s.memo || s.cat)}</span>
+    <span class="sm">${s.date.slice(5).replace('-', '.')} · ${esc(itemName(s.item))} · ${esc(s.cat)} · ${esc(s.method)}</span></span>
+    <span class="am">${won(s.amount)}원</span><button class="del" data-del="${s.id}" aria-label="지출 삭제">×</button></div>`).join('')}</div>` : '';
+  if (editMode) return head + body + spList + editBar();
+  return head + body + spList + `<p class="note">항목이나 통장 카드를 2초 동안 누르고 있으면 편집 모드가 돼요. 카드를 한 번 누르면 뒤집혀서 메모를 적을 수 있어요.</p>
+    ${fabOpen ? `<div class="fabback" data-fab="close"></div><div class="fabmenu"><button data-open="spend">지출 입력</button><button data-open="add">고정비 추가</button></div>` : ''}
+    <div class="qwrap"><form class="qbar" id="qform" autocomplete="off"><input id="q-in" type="text" placeholder="오늘 커피 4500원" aria-label="빠른 지출 입력">
+      <button type="submit" class="qgo" aria-label="지출 추가"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5v-11M4.5 8L9 3.5 13.5 8"/></svg></button></form>
+      <button class="qplus ${fabOpen ? 'open' : ''}" data-fab="toggle" aria-label="추가 메뉴" aria-expanded="${fabOpen}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></button></div>`;
+}
+const ic = p => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IGEAR = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5l1.1 1.9 2.2-.5.9 2.1 2.1.9-.5 2.2 1.9 1.1-1.9 1.1.5 2.2-2.1.9-.9 2.1-2.2-.5L10 17.5l-1.1-1.9-2.2.5-.9-2.1-2.1-.9.5-2.2L2.3 10l1.9-1.1-.5-2.2 2.1-.9.9-2.1 2.2.5z"/></svg>';
+const IGRIP = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="4" r="1.3"/><circle cx="10.5" cy="4" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/><circle cx="10.5" cy="12" r="1.3"/></svg>';
+const topbar = () => `<div class="topbar"><button class="gear" data-tab="settings" aria-label="설정">${IGEAR}</button></div>`;
+const IUP = ic('<path d="M4 10l4-4 4 4"/>'), IDN = ic('<path d="M4 6l4 4 4-4"/>'), IPEN = ic('<path d="M3 13l.8-3L11 2.8 13.2 5 6 12.2 3 13z"/>');
+const mvBtns = (attrs, first, last, label) => `<button type="button" data-${attrs} data-dir="-1" ${first ? 'disabled' : ''} aria-label="${esc(label)} 위로">${IUP}</button><button type="button" data-${attrs} data-dir="1" ${last ? 'disabled' : ''} aria-label="${esc(label)} 아래로">${IDN}</button>`;
+const metaOf = e => `${dayLabel(e)} · ${e.method}${e.spentSum ? ' · 쓴 돈 ' + won(e.spentSum) + '원' : ''}`;
+const editRow = (e, scope, sv, first, last) => `<div class="row edit"><span class="mv">${mvBtns(`mv="${e.id}" data-scope="${scope}" data-sv="${esc(sv)}"`, first, last, e.name)}</span>
+  <span class="tx"><span class="nm">${esc(e.name)}</span><span class="sm">${esc(metaOf(e))}</span></span><span class="am">${won(e.amount)}원</span>
+  <button type="button" class="pen" data-edit-item="${e.id}" aria-label="${esc(e.name)} 수정">${IPEN}</button></div>`;
+
+/* 체크리스트: 구분(집 생활비, 저축·투자 등)별로 묶어서 보여줘요 */
+function listBody(list) {
+  const ed = editMode && editMode.view === 'list';
+  let html = S.groups.map((g, gi) => {
+    const rows = list.filter(e => gOf(e) === g);
+    if (!rows.length && !ed) return '';
+    const head = ed
+      ? `<div class="gt gedit"><span>${esc(g)}</span><span class="gbtn">${mvBtns(`gmv="${esc(g)}"`, gi === 0, gi === S.groups.length - 1, g)}<button type="button" data-edit-group="${esc(g)}" aria-label="${esc(g)} 이름 수정">${IPEN}</button></span></div>`
+      : `<div class="gt">${esc(g)}</div>`;
+    const inner = rows.length
+      ? rows.map((e, i) => ed ? editRow(e, 'g', g, i === 0, i === rows.length - 1) : checkRow({ id: e.id, budget: !!S.budget[e.id], k: key(e.id), paid: e.paid, name: e.name, meta: metaOf(e), amount: e.amount, actual: e.actual, lp: 'list' })).join('')
+      : '<div class="empty">비어 있어요</div>';
+    return head + `<div class="list">${inner}</div>`;
+  }).join('');
+  if (ed) html += `<button type="button" class="ghost" data-add-group="">+ 구분 추가</button>`;
+  return html;
+}
+
+/* 결제수단별: 카드마다 체크리스트. 카드를 2초 누르면 그 카드만 편집 모드 */
+function flipCard(k, front, title, cls = 'mcard') {
+  const memo = S.memo[k] || '', on = !!flipped[k];
+  return `<div class="flipwrap"><div class="flipper ${on ? 'flip' : ''}" data-fk="${esc(k)}">${front}
+    <section class="${cls} back"><h2><span>${esc(title)} · 메모</span></h2>
+      <textarea data-memo="${esc(k)}" rows="6" placeholder="이 카드에 대한 메모를 적어요" aria-label="메모">${esc(memo)}</textarea>
+      <button type="button" class="addcard" data-flipback="1">앞면으로 돌아가기</button></section></div></div>`;
+}
+const memoTag = k => S.memo[k] ? ' <i class="tag">메모</i>' : '';
+function savingCard() {
+  const tot = sum(CONTRIB.map(c => c.a)), done = sum(CONTRIB.filter(c => S.checks[key(c.id)]).map(c => c.a));
+  const front = `<section class="mcard front"><h2><span>저축·투자 통장${memoTag('save')}</span><span class="mh"><button type="button" data-edit-card="__save__" aria-label="저축·투자 통장 카드 수정">${IPEN}</button></span></h2>${big(tot - done, 'mid-num')}
+    <span class="sm lbl">전체 ${won(tot)}원 중 아직 안 보낸 돈</span><hr>${CONTRIB.map(c => `<div class="mrow ${S.checks[key(c.id)] ? 'done' : ''}"><label class="ckl"><input type="checkbox" data-chk="${key(c.id)}" ${S.checks[key(c.id)] ? 'checked' : ''} aria-label="${esc(c.n)} 이체 완료"></label><span class="mn">${esc(c.n)}</span><span class="ma">${won(c.a)}원</span></div>`).join('')}</section>`;
+  return flipCard('save', front, '저축·투자 통장');
+}
+function methodCard(m, list) {
+  { const mi = S.methods.indexOf(m);
+    const rows = list.filter(e => e.method === m);
+    const ed = editMode && editMode.view === 'method' && editMode.m === m;
+    const title = METHOD_TITLE[m] || m;
+    const rowsHtml = rows.map((e, i) => ed
+      ? `<div class="mrow medit" data-drow="${e.id}"><span class="grip" data-drag="${e.id}" aria-label="${esc(e.name)} 끌어서 순서 바꾸기" role="button">${IGRIP}</span><span class="mn">${esc(e.name)}</span><span class="ma">${won(e.amount)}원</span><button type="button" class="pen" data-edit-item="${e.id}" aria-label="${esc(e.name)} 수정">${IPEN}</button></div>`
+      : (S.budget[e.id]
+        ? `<div class="mrow ${e.paid ? 'done' : ''}"><label class="ckl"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"></label><span class="mn opn" data-detail="${e.id}" role="button" tabindex="0">${esc(e.name)} <i class="tag">예산</i></span><span class="ma opn" data-detail="${e.id}">${won(e.paid ? e.actual : e.amount)}원</span></div>`
+        : `<label class="mrow ${e.paid ? 'done' : ''}"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"><span class="mn">${esc(e.name)}</span><span class="ma">${won(e.paid ? e.actual : e.amount)}원</span></label>`)).join('');
+    const front = `<section class="mcard front ${ed ? '' : 'lp'}" ${ed ? `data-dlist="${esc(m)}"` : `data-lp="m:${esc(m)}"`}>
+      <h2><span>${esc(title)}${memoTag('m:' + m)}</span><span class="mh">${ed ? mvBtns(`mmv="${esc(m)}"`, mi === 0, mi === S.methods.length - 1, title) : ''}<button type="button" data-edit-card="${esc(m)}" aria-label="${esc(title)} 카드 수정">${IPEN}</button></span></h2>${big(sum(rows.map(e => e.rem)), 'mid-num')}
+      <span class="sm lbl">전체 ${won(sum(rows.map(e => e.amount)))}원 중 남은 금액</span><hr>${rowsHtml || '<div class="empty">비어 있어요</div>'}</section>`;
+    return ed ? front : flipCard('m:' + m, front, title);
+  }
+}
+function methodGrouped(list) {
+  return S.groups.map((g, gi) => {
+    const cards = S.methods.filter(m => secOf(m) === g).map(m => methodCard(m, list)).join('');
+    return `<div class="gt gedit"><span>${esc(g)}</span><span class="gbtn">${mvBtns(`gmv="${esc(g)}"`, gi === 0, gi === S.groups.length - 1, g)}<button type="button" data-edit-group="${esc(g)}" aria-label="${esc(g)} 이름 수정">${IPEN}</button></span></div>${cards}${secOfSave() === g ? savingCard() : ''}<button type="button" class="addcard" data-add-card="${esc(g)}">+ 카드 추가</button>`;
+  }).join('') + `<button type="button" class="addcard" data-add-group="1">+ 구분 추가</button>`;
+}
+function editBar() {
+  const label = editMode.view === 'list' ? '편집 모드 · 화살표로 옮기고 연필로 수정해요' : `${METHOD_TITLE[editMode.m] || editMode.m} · 점 아이콘을 끌어 순서를 바꿔요`;
+  return `<div class="qwrap"><div class="qbar editbar"><span class="et">${esc(label)}</span><button type="button" class="qgo wide" data-edit-done="">완료</button></div></div>`;
+}
+function chev(d) { return `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M11 4L6 9l5 5' : 'M7 4l5 5-5 5'}"/></svg>`; }
+
+function assetsView() {
+  const inv = sum(ASSETS.filter(a => a.kind === 'invest').map(a => assetVal(a))), sav = sum(ASSETS.filter(a => a.kind === 'save').map(a => assetVal(a))), total = inv + sav;
+  const lentLeft = lentTotals().left;
+  return `
+    ${topbar()}<div class="title"><h1>자산</h1><span>${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()} 기준</span></div>
+    <section class="card"><span class="lbl">내 금융자산</span>${big(total)}${bar(inv / total, true)}
+      <div class="meta"><span><i class="dot" style="background:var(--accent)"></i>투자 ${won(inv)}원</span><span><i class="dot" style="background:var(--line)"></i>적금·예금 ${won(sav)}원</span></div></section>
+    <div class="pair">
+      <div class="card"><span class="lbl">받을 돈</span>${big(lentLeft)}<span class="note" style="padding:0">아직 못 받은 돈</span></div>
+      <div class="card"><span class="lbl">집 보증금</span>${big(LOAN.deposit)}<span class="note" style="padding:0">대출 ${won(loanBal())}원 포함</span></div></div>
+    <section class="mcard em tapc" data-edit-loan="1" role="button" tabindex="0"><div class="ln" style="font-size:14px;font-weight:500"><span>대출 잔액</span><span style="font-weight:400;opacity:.75;font-size:12px">${LOAN.name}</span></div>
+      ${big(loanBal(), 'mid-num')}${bar(loanBal() / LOAN.deposit)}
+      <div class="meta"><span>보증금 ${won(LOAN.deposit)}원 중 ${Math.round(loanBal() / LOAN.deposit * 100)}%</span><span>월 이자 ${won(LOAN.interest)}원</span></div>
+      <hr><div class="ln"><span>가전 할부</span><span>월 87,900원 · 남은 개월 입력 필요</span></div></section>
+    <div class="gt">계좌·상품</div>
+    <div class="list">${ASSETS.map(a => `<div class="row tap" data-edit-asset="${a.id}" role="button" tabindex="0"><span class="tx"><span class="nm">${a.n}</span><span class="sm">${a.meta}</span></span>
+      <span class="tx" style="align-items:flex-end;flex:none"><span class="am">${won(assetVal(a))}원</span>
+      ${a.note ? `<span class="sm ${a.warn ? 'warn' : ''}">${a.note}</span>` : ''}</span></div>`).join('')}</div>
+    <p class="note">항목을 누르면 현재 잔액을 직접 고칠 수 있어요. ISA·CMA·청년미래적금·주택청약은 투자 탭에서 매달 납입을 체크하면 그 금액이 더해지고, 체크를 풀면 다시 빠져요. 월 40만원 ETF는 ISA 납입(월 100만원)에 포함돼 있어 따로 더하지 않아요.</p>`;
+}
+
+function budgetView() {
+  const ym = mk(cur.y, cur.m), all = entries().filter(isSpendable);
+  const rows = all.filter(e => S.budget[e.id]).map(e => ({ e, spent: sum(S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).map(x => x.amount)) }));
+  const others = all.filter(e => !S.budget[e.id]);
+  return `${topbar()}<div class="title"><h1>예산</h1><span>${cur.y}년 ${cur.m}월</span></div>
+    ${rows.length ? rows.map(({ e, spent }) => { const left = e.amount - spent, k = 'b:' + e.id; return flipCard(k, `<div class="bcard front"><span class="bn">${esc(e.name)}${memoTag(k)}</span>
+      <span class="bamt">${won(Math.abs(left))}<u>원 ${left < 0 ? '초과' : '남음'}</u></span>${bar(e.amount ? Math.min(1, spent / e.amount) : 0)}
+      <span class="bs">${won(e.amount)}원 중 ${won(spent)}원 사용</span>
+      <button type="button" class="more" data-detail="${e.id}">지출 입력·내역 보기 ›</button></div>`, e.name, 'bcard'); }).join('') : '<p class="note">아직 예산 항목이 없어요. 아래에서 추가해 보세요.</p>'}
+    ${others.length ? `<div class="gt">예산으로 추가</div><div class="chips">${others.map(e => `<button type="button" class="chip" data-budget-add="${e.id}">+ ${esc(e.name)}</button>`).join('')}</div>` : ''}`;
+}
+
+function detailView() {
+  const e = entries().find(x => x.id === detailId);
+  if (!e) return `<button class="back" data-tab="back">${chev('l')}돌아가기</button><p class="note">삭제된 항목이에요.</p>`;
+  const ym = mk(cur.y, cur.m), can = isSpendable(e) && !!S.budget[e.id];
+  const sp = S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  const spent = sum(sp.map(x => x.amount)), left = e.amount - spent;
+  return `<button class="back" data-tab="back">${chev('l')}돌아가기</button>
+    <div class="title"><h1>${esc(e.name)}</h1><span>${cur.y}년 ${cur.m}월 · ${esc(e.method)}</span></div>
+    <section class="card"><span class="lbl">예산 총액</span>${big(e.amount)}${bar(e.amount ? Math.min(1, spent / e.amount) : 0)}
+      <div class="stats"><div><span class="lbl">${left < 0 ? '초과한 돈' : '남은 돈'}</span><b>${won(Math.abs(left))}<u>원</u></b></div>
+        <div><span class="lbl">쓴 돈</span><b>${won(spent)}<u>원</u></b></div></div></section>
+    <div class="list"><div class="row"><label class="ckl"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"></label>
+      <span class="tx"><span class="nm">${e.paid ? '완료로 체크됨' : '아직 체크 안 됨'}</span><span class="sm">${dayLabel(e)} · ${esc(gOf(e))}</span></span></div></div>
+    ${can ? `<button class="addbtn" data-open="spend-item" data-item="${e.id}">이 예산에 지출 입력</button>` : `<p class="note">저축·투자 항목은 지출을 적지 않고 체크만 해요.</p>`}
+    <div class="gt">지출 내역</div>
+    ${sp.length ? `<div class="list">${sp.map(x => `<div class="row"><span class="tx"><span class="nm">${esc(x.memo || x.cat)}</span>
+      <span class="sm">${x.date.slice(5).replace('-', '.')} · ${esc(x.cat)} · ${esc(x.method)}</span></span>
+      <span class="am">${won(x.amount)}원</span><button class="del" data-del="${x.id}" aria-label="지출 삭제">×</button></div>`).join('')}</div>` : `<p class="note">아직 적은 지출이 없어요.</p>`}
+    <button class="ghost" data-budget-del="${e.id}">예산에서 빼기</button>`;
+}
+
+function settingsView() {
+  return `<button class="back" data-tab="back">${chev('l')}돌아가기</button>
+    <div class="title"><h1>설정</h1></div>
+    <div class="gt">화면 모드</div>
+    <div class="seg" role="group" aria-label="화면 모드">${[['light', '라이트'], ['dark', '다크'], ['espresso', '에스프레소']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${curTheme() === k}">${l}</button>`).join('')}</div>
+    <div class="gt">백업</div>
+    <section class="card"><span class="sm lbl">데이터는 이 기기의 브라우저에만 저장돼요. 내보내기로 복사해 메모장이나 노션에 붙여 두면, 기기를 바꿔도 가져오기로 복원할 수 있어요.</span>
+      <textarea id="bk-text" class="bk" rows="5" placeholder="내보내기를 누르면 여기에 데이터가 나와요. 복원할 때는 여기에 붙여넣어요." aria-label="백업 데이터">${esc(backupText)}</textarea>
+      <div class="seg" role="group" aria-label="백업"><button data-bk="export">내보내기 (복사)</button>
+        <button data-bk="import">${bkConfirm ? '정말 덮어쓸까요? 한 번 더' : '가져오기'}</button></div></section>`;
+}
+
+function lentTotals() {
+  let lent = 0, got = 0;
+  DEBTS.forEach(d => {
+    if (!d.rows.length) { lent += d.total; got += d.base; return; }
+    d.rows.forEach(r => { lent += r.a; if (S.lent[r.id]) got += r.a; });
+  });
+  return { lent, got, left: lent - got };
+}
+function lentView() {
+  const t = lentTotals();
+  const cards = DEBTS.map(d => {
+    let lent, got;
+    if (!d.rows.length) { lent = d.total; got = d.base; } else { lent = sum(d.rows.map(r => r.a)); got = sum(d.rows.filter(r => S.lent[r.id]).map(r => r.a)); }
+    const head = `<div class="sec"><div class="top"><b style="font-weight:500">${d.n}</b><b style="font-weight:500">${won(lent - got)}원 남음</b></div>${bar(lent ? got / lent : 0)}
+      <div class="meta" style="margin:0"><span>받은 ${won(got)} / ${won(lent)}원</span><span>${lent ? Math.round(got / lent * 100) : 0}%</span></div></div>`;
+    const rows = d.rows.map(r => checkRow({ k: 'L|' + r.id, paid: !!S.lent[r.id], name: r.n, meta: d.n, amount: r.a })).join('');
+    return `<div class="list">${head}${rows}</div>`;
+  }).join('');
+  return `${topbar()}<div class="title"><h1>받을 돈</h1><span>${DEBTS.length}건</span></div>
+    <section class="card"><span class="lbl">아직 받지 못한 돈</span>${big(t.left)}${bar(t.lent ? t.got / t.lent : 0)}
+      <div class="meta"><span>받은 돈 ${won(t.got)}원</span><span>빌려준 돈 ${won(t.lent)}원</span></div></section>
+    <div class="gt">친구</div>${cards}
+    <p class="note">받은 내역을 체크하면 남은 금액이 줄어들어요. 개인 항목은 합계만 보여줘요.</p>`;
+}
+
+function investView() {
+  const total = sum(CONTRIB.map(c => c.a)), paid = sum(CONTRIB.filter(c => S.checks[key(c.id)]).map(c => c.a)), n = CONTRIB.filter(c => S.checks[key(c.id)]).length;
+  return `${topbar()}<div class="title"><h1>투자 계획</h1><span>${cur.y}년 ${cur.m}월</span></div>
+    <section class="card"><span class="lbl">아직 넣지 않은 돈</span>${big(total - paid)}${bar(paid / total)}
+      <div class="meta"><span>${n} / ${CONTRIB.length}개 납입</span><span>넣은 돈 ${won(paid)}원</span></div></section>
+    <div class="gt">이번 달 납입</div>
+    <div class="list">${CONTRIB.map(c => checkRow({ k: key(c.id), paid: !!S.checks[key(c.id)], name: c.n, meta: c.meta, amount: c.a })).join('')}</div>
+    <div class="gt">ETF 적립 계획</div>
+    <div class="list"><div class="sec"><div class="top"><span class="sm" style="color:var(--sub)">매월 적립</span><b style="font-weight:500">${won(sum(ETF.map(e => e.m)))}원</b></div>
+      <div class="bar thick" style="display:flex;margin:0;background:var(--sub)"><i style="width:${ETF[0].pct}%"></i></div>
+      ${ETF.map(e => `<div class="top" style="align-items:center"><span><i class="dot" style="background:${e.col}"></i><b style="font-weight:500">${e.n}</b><br><span class="sm" style="color:var(--sub);margin-left:14px">비중 ${e.pct}% · 월 ${won(e.m)}원</span></span>
+        <span style="text-align:right"><b style="font-weight:500">${won(e.acc)}원</b><br><span class="sm" style="color:var(--sub)">16개월 누적</span></span></div>`).join('')}</div></div>
+    <div class="gt">만기 일정</div>
+    <div class="list">${MATURITY.map(m => `<div class="row"><span class="tx"><span class="nm">${m.n}</span><span class="sm">${m.meta}</span></span>
+      <span class="tx" style="align-items:flex-end;flex:none"><span class="am">${dday(m.date)}</span>${m.note ? `<span class="sm">${m.note}</span>` : ''}</span></div>`).join('')}</div>
+    <p class="note">달 이동은 이번 달 탭의 ‹ › 버튼으로 해요. ETF 월 40만원은 ISA 납입(월 100만원)에 포함돼서 자산에는 따로 더하지 않아요.</p>`;
+}
+
+function wishView() {
+  const items = WISH.map(w => ({ ...w, saved: S.wishSaved[w.id] ?? w.saved, bought: !!S.wishBought[w.id] }));
+  const target = sum(items.map(w => w.target)), saved = sum(items.map(w => w.saved));
+  return `${topbar()}<div class="title"><h1>위시리스트</h1><span>${now.getFullYear()}년 ${now.getMonth() + 1}월</span></div>
+    <section class="card"><span class="lbl">목표까지 남은 돈</span>${big(Math.max(0, target - saved))}${bar(target ? saved / target : 0)}
+      <div class="meta"><span>모은 돈 ${won(saved)}원</span><span>목표 ${won(target)}원</span></div></section>
+    <div class="gt">사고 싶은 것</div>
+    <div class="list">${items.map(w => `<div class="row ${w.bought ? 'done' : ''}" style="align-items:flex-start"><input type="checkbox" data-bought="${w.id}" ${w.bought ? 'checked' : ''} aria-label="${w.n} 샀어요" style="margin-top:2px">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span class="nm">${w.n}</span><span class="am">${won(Math.max(0, w.target - w.saved))}원 남음</span></div>
+      ${bar(w.saved / w.target)}
+      <div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="sm">모은 돈 / 목표 ${won(w.target)}원</span><input class="num" type="number" inputmode="numeric" value="${w.saved}" data-saved="${w.id}" aria-label="모은 돈"></div></div></div>`).join('')}</div>
+    <div class="gt">2026 예산</div>
+    <div class="list">${BUDGET.map(b => { const sp = S.spent[b.id] ?? b.spent; return `<div class="sec"><div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-weight:500">${b.n}</b><span class="sm">연 ${won(b.total)}원</span></div>${bar(sp / b.total)}
+      <div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="sm">쓴 돈 · 남은 ${won(Math.max(0, b.total - sp))}원</span><input class="num" type="number" inputmode="numeric" value="${sp}" data-spent="${b.id}" aria-label="쓴 돈"></div></div>`; }).join('')}</div>
+    <p class="note">위시리스트와 예산 금액은 예시예요. 숫자를 눌러 실제 값으로 바꿔 쓰세요.</p>`;
+}
+
+function spendSheet() {
+  const f = sheet;
+  const items = spendItems();
+  const chips = (arr, sel, attr) => `<div class="chips">${arr.map(([l, v]) => `<button type="button" class="chip" data-${attr}="${esc(String(v))}" aria-pressed="${String(sel) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="지출 입력">
+    <div class="handle"></div><h2>지출 입력</h2>
+    <div class="field"><label for="f-date">날짜</label><input id="f-date" type="date" value="${f.date}"></div>
+    <div class="field"><label for="f-name">내용</label><input id="f-name" type="text" placeholder="예) 점심, 택시" value="${esc(f.name)}" autocomplete="off"></div>
+    <div class="field"><label for="f-amt">금액</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0" value="${f.amount}"></div>
+    <div class="field"><span>고정비(예산)</span>${chips(items.map(p => [p.name, p.id]), f.item, 'fitem')}</div>
+    <div class="field"><span>분류</span>${chips(CATS.map(c => [c, c]), f.cat, 'fcat')}</div>
+    <div class="field"><span>결제수단</span>${chips(S.methods.map(m => [m, m]), f.method, 'fmethod')}</div>
+    <button class="save" type="submit">저장</button></form></div>`;
+}
+function sheetView() {
+  if (!sheet) return '';
+  if (sheet.kind === 'spend') return spendSheet();
+  if (sheet.kind === 'group') return groupSheet();
+  if (sheet.kind === 'asset') return assetSheet();
+  if (sheet.kind === 'loan') return loanSheet();
+  if (sheet.kind === 'income') return incomeSheet();
+  if (sheet.kind === 'card') return cardSheet();
+  return itemSheet();
+}
+/* 고정비 추가와 항목 수정이 같은 팝업을 써요 */
+function itemSheet() {
+  const f = sheet, isEdit = f.kind === 'edit', title = isEdit ? '항목 수정' : '고정비 추가';
+  const chips = (arr, sel, attr) => `<div class="chips">${arr.map(([l, v]) => `<button type="button" class="chip" data-${attr}="${esc(String(v))}" aria-pressed="${String(sel) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="${title}">
+    <div class="handle"></div><h2>${title}</h2>
+    <div class="field"><label for="f-name">이름</label><input id="f-name" type="text" placeholder="예) 월세" value="${esc(f.name)}" autocomplete="off"></div>
+    <div class="field"><label for="f-amt">${isEdit ? '예산 금액' : '금액'}</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0" value="${f.amount}"></div>
+    ${isEdit && f.paid ? `<div class="field"><label for="f-act">이번 달 실제 금액</label><input id="f-act" type="number" inputmode="numeric" value="${f.actual}"></div>` : ''}
+    <div class="field"><span>결제일</span>${chips(DAYS.map(([l, v]) => [l, v === null ? 'none' : v]), f.day === null ? 'none' : f.day, 'fday')}</div>
+    <div class="field"><span>결제수단</span>${chips(S.methods.map(m => [m, m]), f.method, 'fmethod')}</div>
+    <div class="field"><span>분류</span>${chips(S.groups.map(g => [g, g]), f.group, 'fgroup')}</div>
+    <div class="field"><span>지출 관리</span>${chips([['체크만 하기', '0'], ['예산으로 관리 (지출 기록)', '1']], f.budget ? '1' : '0', 'fbudget')}</div>
+    <button class="save" type="submit" id="f-save">저장</button>
+    ${isEdit ? `<button type="button" class="save dng" data-del-item="">${f.confirm ? '정말 삭제할까요? 한 번 더 누르면 삭제돼요' : '항목 삭제'}</button>` : ''}</form></div>`;
+}
+function cardSheet() {
+  const f = sheet, isSave = f.old === '__save__';
+  const chips = `<div class="chips">${S.groups.map(g => `<button type="button" class="chip" data-fgroup="${esc(g)}" aria-pressed="${f.group === g}">${esc(g)}</button>`).join('')}</div>`;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="카드 수정">
+    <div class="handle"></div><h2>${f.old === null ? '카드 추가' : '카드 수정'}</h2>
+    <div class="field"><label for="f-name">카드 이름</label><input id="f-name" type="text" placeholder="예) 생활비 통장" value="${esc(f.name)}" ${isSave ? 'disabled' : ''} autocomplete="off"></div>
+    <div class="field"><span>속한 구분</span>${chips}</div>
+    <button class="save" type="submit">저장</button>
+    ${f.old !== null && !isSave ? `<button type="button" class="save dng" data-del-card="">카드 삭제</button>` : ''}</form></div>`;
+}
+function incomeSheet() {
+  const rows = sheet.rows;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="월급 수정">
+    <div class="handle"></div><h2>${cur.m}월 수입</h2>
+    ${rows.map((r, i) => `<div class="field incrow"><input data-inc-n="${i}" type="text" placeholder="일자리 이름" value="${esc(r.n)}" autocomplete="off" aria-label="수입 이름"><input data-inc-a="${i}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(String(r.a))}" aria-label="수입 금액"><button type="button" class="del" data-inc-del="${i}" aria-label="삭제">×</button></div>`).join('')}
+    <button type="button" class="ghost" data-inc-add="1">+ 수입 추가</button>
+    <button class="save" type="submit">저장</button></form></div>`;
+}
+function loanSheet() {
+  const f = sheet;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="대출 잔액 수정">
+    <div class="handle"></div><h2>${esc(LOAN.name)} 잔액</h2>
+    <div class="field"><label for="f-amt">현재 대출 잔액 (원)</label><input id="f-amt" type="number" inputmode="numeric" min="0" value="${esc(f.amount)}" autocomplete="off"></div>
+    <div class="field"><label for="f-pay">이번에 갚은 원금 (원, 선택)</label><input id="f-pay" type="number" inputmode="numeric" min="0" placeholder="입력하면 잔액에서 빠져요" value="${esc(f.pay)}" autocomplete="off"></div>
+    <p class="note">월 이자는 이번 달 체크리스트의 '대출 이자'로 체크해요. 원금을 갚으면 여기에 적어 주세요.</p>
+    <button class="save" type="submit">저장</button></form></div>`;
+}
+function assetSheet() {
+  const f = sheet, a = ASSETS.find(x => x.id === f.id), add = contribSum(a.c);
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="자산 잔액 수정">
+    <div class="handle"></div><h2>${esc(f.name)} 잔액</h2>
+    <div class="field"><label for="f-amt">현재 잔액 (원)</label><input id="f-amt" type="number" inputmode="numeric" min="0" value="${esc(f.amount)}" autocomplete="off"></div>
+    <p class="note">${a.c ? `체크한 납입 ${won(add)}원이 이미 들어 있어요. 오늘 잔액을 그대로 적으면, 이후 납입 체크부터 더해져요.` : '이 항목은 납입 체크와 연결돼 있지 않아서 직접 고쳐야 해요.'}</p>
+    <button class="save" type="submit">저장</button></form></div>`;
+}
+function groupSheet() {
+  const f = sheet;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="구분 수정">
+    <div class="handle"></div><h2>${f.old === null ? '구분 추가' : '구분 이름 수정'}</h2>
+    <div class="field"><label for="f-name">구분 이름</label><input id="f-name" type="text" placeholder="예) 저축, 투자, 고정비" value="${esc(f.name)}" autocomplete="off"></div>
+    <button class="save" type="submit">저장</button>
+    ${f.old !== null ? `<button type="button" class="save dng" data-del-group="">구분 삭제</button>` : ''}</form></div>`;
+}
+
+function render() {
+  document.getElementById('nav').innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${svg(k)}<span>${l}</span></button>`).join('');
+  document.getElementById('app').innerHTML = ({ month: monthView, assets: assetsView, lent: lentView, invest: investView, budget: budgetView, wish: wishView, settings: settingsView, detail: detailView })[tab]();
+  document.getElementById('sheet').innerHTML = sheetView();
+  const ed = document.querySelector('[data-act-amt]');
+  if (ed) { ed.focus(); ed.select(); }
+}
+function syncForm() {
+  if (!sheet) return;
+  const g = id => document.getElementById(id);
+  if (g('f-name')) sheet.name = g('f-name').value;
+  if (g('f-amt')) sheet.amount = g('f-amt').value;
+  if (g('f-pay')) sheet.pay = g('f-pay').value;
+  if (sheet.kind === 'income') sheet.rows = sheet.rows.map((r, i) => ({ n: (document.querySelector(`[data-inc-n="${i}"]`) || { value: r.n }).value, a: (document.querySelector(`[data-inc-a="${i}"]`) || { value: r.a }).value }));
+  if (g('f-act')) sheet.actual = g('f-act').value;
+  if (g('f-date') && g('f-date').value) sheet.date = g('f-date').value;
+}
+
+/* ===== 6. 누르면 일어나는 일 ===== */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-tab],[data-sub],[data-go],[data-open],[data-fday],[data-fmethod],[data-fgroup],[data-fitem],[data-fcat],[data-fab],[data-del],[data-theme-set],[data-mv],[data-gmv],[data-mmv],[data-edit-item],[data-edit-group],[data-edit-asset],[data-edit-loan],[data-edit-income],[data-bk],[data-add-card],[data-edit-card],[data-del-card],[data-budget-add],[data-budget-del],[data-fbudget],[data-inc-add],[data-inc-del],[data-detail],[data-add-group],[data-edit-done],[data-del-item],[data-del-group],[data-close]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.close) { if (ev.target === t) { sheet = null; render(); } return; }
+  if (d.fab) { fabOpen = d.fab === 'toggle' ? !fabOpen : false; render(); return; }
+  if (d.del) { S.spends = S.spends.filter(s => s.id !== d.del); save(); render(); return; }
+  /* 편집 모드: 순서 바꾸기, 항목·구분 수정 */
+  if (d.editDone !== undefined) { editMode = null; render(); return; }
+  if (d.mv) { moveInScope(d.mv, Number(d.dir), d.scope, d.sv); save(); render(); return; }
+  if (d.gmv) { swapIn(S.groups, d.gmv, Number(d.dir)); save(); render(); return; }
+  if (d.mmv) { swapIn(S.methods, d.mmv, Number(d.dir)); save(); render(); return; }
+  if (d.editItem) {
+    const e = entries().find(x => x.id === d.editItem);
+    if (e) sheet = { kind: 'edit', budget: !!S.budget[e.id], id: e.id, name: e.name, amount: String(e.amount), paid: e.paid, actual: String(e.actual), day: e.day, method: e.method, group: gOf(e), confirm: false };
+    render(); return;
+  }
+  if (d.detail) { prevTab = tab; tab = 'detail'; detailId = d.detail; fabOpen = false; window.scrollTo(0, 0); render(); return; }
+  if (d.budgetAdd) { S.budget[d.budgetAdd] = true; save(); render(); return; }
+  if (d.budgetDel) { S.budget[d.budgetDel] = false; tab = prevTab === 'detail' ? 'budget' : prevTab; save(); render(); return; }
+  if (d.addCard !== undefined) { sheet = { kind: 'card', old: null, name: '', group: d.addCard }; render(); return; }
+  if (d.editCard !== undefined) { const m = d.editCard; sheet = { kind: 'card', old: m, name: m === '__save__' ? '저축·투자 통장' : (METHOD_TITLE[m] || m), group: m === '__save__' ? secOfSave() : secOf(m) }; render(); return; }
+  if (d.delCard !== undefined) {
+    const m = sheet.old;
+    if (allItems().some(e => e.method === m)) { toast('항목을 다른 카드로 옮긴 뒤에 삭제할 수 있어요'); return; }
+    if (S.methods.length <= 1) { toast('카드는 하나 이상 있어야 해요'); return; }
+    S.methods = S.methods.filter(x => x !== m); delete S.methodSec[m]; sheet = null; editMode = null; save(); render(); return;
+  }
+  if (d.bk === 'export') {
+    backupText = JSON.stringify(S); bkConfirm = false; render();
+    try { navigator.clipboard.writeText(backupText).then(() => toast('복사했어요. 메모장이나 노션에 붙여 두세요'), () => toast('아래 글자를 직접 선택해 복사해 주세요')); } catch (e) { toast('아래 글자를 직접 선택해 복사해 주세요'); }
+    return;
+  }
+  if (d.bk === 'import') {
+    const txt = (document.getElementById('bk-text') || { value: backupText }).value.trim(); backupText = txt;
+    let obj = null; try { obj = JSON.parse(txt); } catch (e) {}
+    if (!obj || typeof obj !== 'object' || !obj.checks) { bkConfirm = false; toast('복원할 데이터를 위 칸에 붙여넣어 주세요'); render(); return; }
+    if (!bkConfirm) { bkConfirm = true; render(); return; }
+    S = obj; ensure(); save(); backupText = ''; bkConfirm = false; render(); toast('복원했어요'); return;
+  }
+  if (d.editIncome) { sheet = { kind: 'income', rows: incomeList(mk(cur.y, cur.m)).map(r => ({ n: r.n, a: r.a })) }; render(); return; }
+  if (d.incAdd) { syncForm(); sheet.rows.push({ n: '', a: '' }); render(); return; }
+  if (d.incDel !== undefined) { syncForm(); sheet.rows.splice(Number(d.incDel), 1); render(); return; }
+  if (d.editLoan) { sheet = { kind: 'loan', amount: String(loanBal()), pay: '' }; render(); return; }
+  if (d.editAsset) { const a = ASSETS.find(x => x.id === d.editAsset); if (a) sheet = { kind: 'asset', id: a.id, name: a.n, amount: String(assetVal(a)) }; render(); return; }
+  if (d.editGroup !== undefined && d.addGroup === undefined) { sheet = { kind: 'group', old: d.editGroup, name: d.editGroup }; render(); return; }
+  if (d.addGroup !== undefined) { sheet = { kind: 'group', old: null, name: '' }; render(); return; }
+  if (d.delItem !== undefined) {
+    syncForm();
+    if (!sheet.confirm) { sheet.confirm = true; render(); return; }
+    S.hidden[sheet.id] = true; sheet = null; save(); render(); toast('삭제했어요'); return;
+  }
+  if (d.delGroup !== undefined) {
+    const g = sheet.old;
+    if (allItems().some(e => gOf(e) === g)) { toast('항목을 다른 구분으로 옮긴 뒤에 삭제할 수 있어요'); return; }
+    if (S.methods.some(m => secOf(m) === g) || secOfSave() === g) { toast('카드를 다른 구분으로 옮긴 뒤에 삭제할 수 있어요'); return; }
+    if (S.groups.length <= 1) { toast('구분은 하나 이상 있어야 해요'); return; }
+    S.groups = S.groups.filter(x => x !== g); sheet = null; save(); render(); return;
+  }
+  if (d.themeSet) { document.documentElement.dataset.theme = d.themeSet; try { localStorage.setItem('budget-theme', d.themeSet); } catch (e) {} }
+  if (d.tab) { if (d.tab === 'back') tab = prevTab; else { if (d.tab === 'settings' && tab !== 'settings') prevTab = tab; tab = d.tab; } fabOpen = false; editMode = null; window.scrollTo(0, 0); }
+  if (d.sub) { sub = d.sub; editMode = null; }
+  if (d.go) { cur.m += Number(d.go); if (cur.m > 12) { cur.m = 1; cur.y++; } if (cur.m < 1) { cur.m = 12; cur.y--; } }
+  if (d.open === 'add') { fabOpen = false; sheet = { kind: 'fixed', budget: false, name: '', amount: '', day: 'end', method: S.methods[0], group: S.groups[0] }; }
+  if (d.open === 'spend-item') {
+    const it = allItems().find(p => p.id === d.item);
+    const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
+    if (it) sheet = { kind: 'spend', name: '', amount: '', item: it.id, cat: CATS[0], method: it.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+  }
+  if (d.open === 'spend') {
+    fabOpen = false;
+    const first = spendItems()[0];
+    const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
+    sheet = { kind: 'spend', name: '', amount: '', item: first.id, cat: CATS[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+  }
+  if (sheet && (d.fbudget !== undefined || d.fday !== undefined || d.fmethod !== undefined || d.fgroup !== undefined || d.fitem !== undefined || d.fcat !== undefined)) {
+    syncForm();
+    if (d.fitem !== undefined) { sheet.item = d.fitem; const it = allItems().find(p => p.id === d.fitem); if (it) sheet.method = it.method; }
+    if (d.fcat !== undefined) sheet.cat = d.fcat;
+    if (d.fbudget !== undefined) sheet.budget = d.fbudget === '1';
+    if (d.fday !== undefined) sheet.day = d.fday === 'none' ? null : (d.fday === 'end' ? 'end' : Number(d.fday));
+    if (d.fmethod !== undefined) sheet.method = d.fmethod;
+    if (d.fgroup !== undefined) sheet.group = d.fgroup;
+  }
+  render();
+});
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+/* "오늘 커피 4500원" 같은 한 줄 입력을 지출로 저장 */
+function quickAdd(text) {
+  const clean = text.replace(/,/g, '');
+  const m = clean.match(/(\d+)\s*(만)?\s*원?/);
+  if (!m) { toast('금액을 함께 적어주세요. 예) 커피 4500원'); return; }
+  const amount = Math.round(Number(m[1]) * (m[2] ? 10000 : 1));
+  if (!amount) return;
+  const memo = clean.replace(m[0], '').replace(/오늘|어제/g, '').trim() || '지출';
+  const rules = [[/커피|점심|저녁|아침|밥|식당|배달|간식|카페/, '식비'], [/택시|버스|지하철|기차|주유|교통/, '교통'],
+    [/병원|약국|의료/, '의료'], [/영화|전시|도예|테니스|취미/, '문화·취미'], [/쇼핑|옷|마트|다이소/, '쇼핑']];
+  const cat = (rules.find(r => r[0].test(clean)) || [0, '기타'])[1];
+  const items = spendItems();
+  const item = items.find(p => p.id === 'live') || items[0];
+  const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
+  let date = mk(cur.y, cur.m) + '-01';
+  if (isNow) { const d = new Date(now); if (/어제/.test(clean)) d.setDate(d.getDate() - 1); date = mk(d.getFullYear(), d.getMonth() + 1) + '-' + String(d.getDate()).padStart(2, '0'); }
+  S.spends.push({ id: 's' + Date.now(), item: item.id, amount, cat, method: item.method, date, memo });
+  save(); render(); toast(`${memo} ${won(amount)}원을 ${item.name}에 추가했어요`);
+}
+document.addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (ev.target.id === 'qform') { quickAdd(document.getElementById('q-in').value); return; }
+  syncForm();
+  const name = (sheet.name || '').trim(), amount = Math.max(0, Math.round(Number(sheet.amount) || 0));
+  if (sheet.kind === 'card') {
+    const f = sheet;
+    if (f.old === '__save__') { S.saveSec = f.group; sheet = null; save(); render(); return; }
+    if (!name) return;
+    if (f.old === null) {
+      if (S.methods.includes(name)) { toast('이미 있는 카드 이름이에요'); return; }
+      S.methods.push(name); S.methodSec[name] = f.group;
+    } else if (name === (METHOD_TITLE[f.old] || f.old)) {
+      S.methodSec[f.old] = f.group;
+    } else {
+      if (S.methods.includes(name)) { toast('이미 있는 카드 이름이에요'); return; }
+      const old = f.old;
+      PLAN.concat(S.extra).forEach(p => { if (({ ...p, ...(S.edits[p.id] || {}) }).method === old) S.edits[p.id] = { ...(S.edits[p.id] || {}), method: name }; });
+      S.spends.forEach(x => { if (x.method === old) x.method = name; });
+      S.methods[S.methods.indexOf(old)] = name; S.methodSec[name] = f.group; delete S.methodSec[old]; editMode = null;
+    }
+    sheet = null; save(); render(); return;
+  }
+  if (sheet.kind === 'income') { S.income[mk(cur.y, cur.m)] = sheet.rows.filter(r => r.n.trim() || Number(r.a)).map(r => ({ n: r.n.trim() || '수입', a: Math.max(0, Math.round(Number(r.a) || 0)) })); sheet = null; save(); render(); return; }
+  if (sheet.kind === 'loan') { S.loanBal = Math.max(0, amount - Math.max(0, Math.round(Number(sheet.pay) || 0))); sheet = null; save(); render(); return; }
+  if (sheet.kind === 'asset') { const a = ASSETS.find(x => x.id === sheet.id); S.assetBase[a.id] = amount - contribSum(a.c); sheet = null; save(); render(); return; }
+  if (sheet.kind === 'group') {
+    if (!name) return;
+    if (sheet.old === null) { if (!S.groups.includes(name)) S.groups.push(name); }
+    else if (name !== sheet.old) {
+      if (S.groups.includes(name)) { toast('이미 있는 구분 이름이에요'); return; }
+      const old = sheet.old;
+      PLAN.concat(S.extra).forEach(p => { if (({ ...p, ...(S.edits[p.id] || {}) }).group === old) S.edits[p.id] = { ...(S.edits[p.id] || {}), group: name }; });
+      S.groups[S.groups.indexOf(old)] = name;
+      Object.keys(S.methodSec).forEach(k => { if (S.methodSec[k] === old) S.methodSec[k] = name; }); if (S.saveSec === old) S.saveSec = name;
+    }
+    sheet = null; save(); render(); return;
+  }
+  if (sheet.kind === 'edit') {
+    if (!name || !amount) return;
+    S.edits[sheet.id] = { ...(S.edits[sheet.id] || {}), name, amount, day: sheet.day, method: sheet.method, group: sheet.group };
+    S.budget[sheet.id] = !!sheet.budget;
+    if (sheet.paid && sheet.actual !== '') S.actual[key(sheet.id)] = Math.max(0, Math.round(Number(sheet.actual) || 0));
+    sheet = null; save(); render(); return;
+  }
+  if (sheet.kind === 'spend') {
+    if (!amount || !sheet.item || !sheet.date) return;
+    S.spends.push({ id: 's' + Date.now(), item: sheet.item, amount, cat: sheet.cat, method: sheet.method, date: sheet.date, memo: name });
+    sheet = null; save(); render(); return;
+  }
+  if (!name || !amount) return;
+  const nid = 'u' + Date.now();
+  S.extra.push({ id: nid, name, amount, day: sheet.day, method: sheet.method, group: sheet.group }); S.order.push(nid); S.budget[nid] = !!sheet.budget;
+  sheet = null; save(); render();
+});
+document.addEventListener('change', ev => {
+  const t = ev.target, d = t.dataset;
+  if (d.chk !== undefined) {
+    const k = d.chk;
+    if (k.startsWith('L|')) S.lent[k.slice(2)] = t.checked; else S.checks[k] = t.checked;
+  }
+  if (d.actAmt !== undefined) { S.actual[d.actAmt] = Math.max(0, Number(t.value) || 0); editing = null; }
+  if (d.bought !== undefined) S.wishBought[d.bought] = t.checked;
+  if (d.saved !== undefined) S.wishSaved[d.saved] = Math.max(0, Number(t.value) || 0);
+  if (d.spent !== undefined) S.spent[d.spent] = Math.max(0, Number(t.value) || 0);
+  if (d.chk !== undefined || d.actAmt !== undefined || d.bought !== undefined || d.saved !== undefined || d.spent !== undefined) { save(); render(); }
+});
+
+/* 화면 모드: 저장된 선택이 없으면 기기 설정(라이트/다크)을 따라가요 */
+function curTheme() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+try { const th = localStorage.getItem('budget-theme'); if (['light', 'dark', 'espresso'].includes(th)) document.documentElement.dataset.theme = th; } catch (e) {}
+
+/* 항목이나 결제수단 카드를 2초 눌러 편집 모드로 */
+let lpTimer = null, lpEl = null, lpX = 0, lpY = 0, lpFired = 0, lpHold = false;
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { if (lpHold) { lpHold = false; lpFired = Date.now(); } }));
+/* 길게 누른 뒤 손을 뗄 때 생기는 클릭(체크 토글 등)은 무시해요 */
+document.addEventListener('click', ev => { if (Date.now() - lpFired < 700) { ev.preventDefault(); ev.stopPropagation(); lpFired = 0; } }, true);
+function lpStop() { clearTimeout(lpTimer); lpTimer = null; if (lpEl) { lpEl.classList.remove('pressing'); lpEl = null; } }
+document.addEventListener('pointerdown', ev => {
+  const el = ev.target.closest('[data-lp]'); if (!el) return;
+  lpStop(); lpEl = el; lpX = ev.clientX; lpY = ev.clientY; el.classList.add('pressing');
+  const k = el.dataset.lp;
+  lpTimer = setTimeout(() => {
+    lpStop(); lpFired = Date.now(); lpHold = true; fabOpen = false;
+    editMode = k === 'list' ? { view: 'list' } : { view: 'method', m: k.slice(2) };
+    render(); if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+  }, 2000);
+});
+document.addEventListener('pointermove', ev => { if (lpTimer && Math.hypot(ev.clientX - lpX, ev.clientY - lpY) > 10) lpStop(); });
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, lpStop));
+document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-lp]')) ev.preventDefault(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.actAmt !== undefined) ev.target.blur(); });
+document.addEventListener('focusout', ev => { if (ev.target.dataset && ev.target.dataset.actAmt !== undefined && editing !== null) { editing = null; render(); } });
+
+/* 카드를 누르면 뒤집혀서 메모면이 나와요 */
+document.addEventListener('click', ev => {
+  const f = ev.target.closest('.flipper'); if (!f || editMode) return;
+  const back = ev.target.closest('[data-flipback]');
+  if (!back && ev.target.closest('button, label, input, textarea, a, [data-detail], [data-chk]')) return;
+  const k = f.dataset.fk; flipped[k] = !flipped[k]; f.classList.toggle('flip', !!flipped[k]);
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'bk-text') { backupText = ev.target.value; bkConfirm = false; return; }
+  const m = ev.target.dataset && ev.target.dataset.memo; if (m === undefined) return;
+  if (ev.target.value) S.memo[m] = ev.target.value; else delete S.memo[m];
+  save();
+  const fr = ev.target.closest('.flipper') && ev.target.closest('.flipper').querySelector('.front'), ttl = fr && (fr.querySelector('.bn') || fr.querySelector('h2 > span'));
+  if (ttl) { const t = ttl.querySelector('.tag'); if (S.memo[m] && !t) ttl.insertAdjacentHTML('beforeend', ' <i class="tag">메모</i>'); else if (!S.memo[m] && t) t.remove(); }
+});
+
+/* 결제수단 카드 안에서 점 아이콘을 끌어 순서 바꾸기 */
+let drag = null;
+document.addEventListener('pointerdown', ev => {
+  const g = ev.target.closest('[data-drag]'); if (!g) return;
+  const row = g.closest('[data-drow]'), card = g.closest('[data-dlist]'); if (!row || !card) return;
+  ev.preventDefault(); try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+  drag = { row, card, g, id: g.dataset.drag, sv: card.dataset.dlist, pid: ev.pointerId };
+  row.classList.add('dragging');
+});
+document.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.pid) return;
+  const rows = [...drag.card.querySelectorAll('[data-drow]')];
+  for (const r of rows) {
+    if (r === drag.row) continue;
+    const b = r.getBoundingClientRect();
+    if (ev.clientY > b.top && ev.clientY < b.bottom) {
+      const after = ev.clientY > b.top + b.height / 2;
+      const before = rows.indexOf(r) < rows.indexOf(drag.row);
+      if (before && !after) r.parentNode.insertBefore(drag.row, r);
+      else if (!before && after) r.parentNode.insertBefore(drag.row, r.nextSibling);
+      break;
+    }
+  }
+});
+function dragEnd(ev) {
+  if (!drag || ev.pointerId !== drag.pid) return;
+  const ids = [...drag.card.querySelectorAll('[data-drow]')].map(r => r.dataset.drow);
+  const slots = ids.map(id => S.order.indexOf(id)).filter(i => i >= 0).sort((a, b) => a - b);
+  if (slots.length === ids.length) ids.forEach((id, n) => { S.order[slots[n]] = id; });
+  drag = null; save(); render();
+}
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, dragEnd));
+
+render();
+</script>
