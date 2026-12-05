@@ -1,3 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="theme-color" content="#EFEFF3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { background: var(--bg, #EFEFF3); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
 <title>클린 가계부</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500&display=swap">
@@ -198,6 +217,8 @@ button:disabled { opacity: .3; cursor: default; }
 .field input[type=date] { font: inherit; padding: 13px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; min-height: 50px; }
 @media (prefers-reduced-motion: no-preference) { .bar i { transition: width .25s; } }
 </style>
+</head>
+<body>
 
 <main id="app"></main>
 <nav aria-label="메뉴"><div class="in" id="nav"></div></nav>
@@ -951,3 +972,5 @@ function dragEnd(ev) {
 
 render();
 </script>
+</body>
+</html>
