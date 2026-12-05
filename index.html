@@ -148,15 +148,11 @@ nav button[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .stats b { font: 600 20px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
 .stats b u { text-decoration: none; font: 400 12px var(--sans); margin-left: 2px; }
 .lp { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
-.lp::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0; background: var(--accent); }
-.lp.pressing::after { width: 100%; transition: width 2s linear; }
 .del { width: 32px; height: 32px; border-radius: 50%; color: var(--sub); font-size: 20px; line-height: 1; flex: none; }
 .fab { z-index: 4; }
 .fab svg { transition: transform .2s; }
 .fab.open svg { transform: rotate(45deg); }
 .card, .list, .mcard, .seg { box-shadow: 0 2px 14px rgba(0,0,0,.05); }
-.row.lp::after { bottom: 0; }
-.mcard.lp::after { left: 22px; bottom: 6px; }
 .mv { display: flex; flex-direction: column; gap: 2px; flex: none; }
 .mv button, .pen { width: 30px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--sub); background: var(--bg); flex: none; }
 .pen { height: 32px; width: 34px; }
@@ -186,6 +182,12 @@ button:disabled { opacity: .3; cursor: default; }
 .back textarea { font: inherit; font-size: 14px; line-height: 1.5; width: 100%; resize: none; border: 0; border-radius: 14px; padding: 14px; background: var(--bg); color: var(--ink); margin-top: 8px; flex: 1; min-height: 120px; }
 @media (prefers-reduced-motion: reduce) { .flipper { transition: none; } }
 .bk { font: inherit; font-size: 12px; width: 100%; resize: vertical; border: 0; border-radius: 14px; padding: 12px; background: var(--bg); color: var(--ink); margin: 6px 0; }
+.daygrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dg { aspect-ratio: 1; border-radius: 12px; background: var(--bg); font-size: 14px; font-variant-numeric: tabular-nums; }
+.dg[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.warnbox { background: var(--bg); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
+.field.incdate { flex-direction: row; align-items: center; gap: 10px; }
+.field.incdate label { flex: none; }
 .addcard { width: 100%; padding: 14px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--sub); font-size: 13px; font-weight: 500; }
 .bcard { background: var(--card); border-radius: 30px; padding: 30px 33px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; text-align: left; box-shadow: 0 3px 20px rgba(0,0,0,.05); }
 .bcard h2 { margin: 0; font-size: 22px; font-weight: 500; }
@@ -276,7 +278,7 @@ const KEY = 'budget-app-v2';
 const now = new Date();
 const FRESH = () => ({
   checks: {},
-  actual: {}, extra: [], spends: [], lent: { ...LENT_DEFAULT }, wishSaved: {}, wishBought: {}, spent: {}
+  saveHidden: true, actual: {}, extra: [], spends: [], lent: { ...LENT_DEFAULT }, wishSaved: {}, wishBought: {}, spent: {}
 });
 function mk(y, m) { return y + '-' + String(m).padStart(2, '0'); }
 let S;
@@ -344,6 +346,7 @@ const gOf = e => S.groups.includes(e.group) ? e.group : S.groups[0];
 const isSpendable = p => !/저축|투자/.test(p.group);
 const secOf = m => S.groups.includes(S.methodSec[m]) ? S.methodSec[m] : S.groups[0];
 const secOfSave = () => S.groups.includes(S.saveSec) ? S.saveSec : S.groups[S.groups.length - 1];
+const savingPlan = () => S.saveHidden ? 0 : sum(CONTRIB.map(c => c.a));
 const spendItems = () => { const b = allItems().filter(p => S.budget[p.id] && isSpendable(p)); return b.length ? b : allItems().filter(isSpendable); };
 function entries() {
   const ym = mk(cur.y, cur.m);
@@ -398,9 +401,9 @@ function monthView() {
       <div class="mid"><small>${cur.y}</small><b>${cur.m}월</b></div>
       <button class="circle" data-go="1" aria-label="다음 달">${chev('r')}</button></div>
     <section class="card tapc" data-edit-income="1" role="button" tabindex="0"><span class="lbl">이번 달 총 월급 · 누르면 수정</span>${big(incomeOf(mk(cur.y, cur.m)))}
-      <span class="sm lbl">${incomeList(mk(cur.y, cur.m)).map(r => esc(r.n || '수입') + ' ' + won(Number(r.a) || 0)).join(' · ')}</span>
-      <div class="stats"><div><span class="lbl">집·생활비 + 저축·투자</span><b>${won(total + sum(CONTRIB.map(c => c.a)))}<u>원</u></b></div>
-        <div><span class="lbl">${incomeOf(mk(cur.y, cur.m)) - total - sum(CONTRIB.map(c => c.a)) < 0 ? '부족한 돈' : '아직 안 쪼갠 돈'}</span><b>${won(Math.abs(incomeOf(mk(cur.y, cur.m)) - total - sum(CONTRIB.map(c => c.a))))}<u>원</u></b></div></div></section>
+      <span class="sm lbl">${incomeList(mk(cur.y, cur.m)).map(r => esc(r.n || '수입') + ' ' + won(Number(r.a) || 0) + (r.d ? ' (' + r.d.slice(5).replace('-', '.') + ')' : '')).join(' · ')}</span>
+      <div class="stats"><div><span class="lbl">집·생활비 + 저축·투자</span><b>${won(total + savingPlan())}<u>원</u></b></div>
+        <div><span class="lbl">${incomeOf(mk(cur.y, cur.m)) - total - savingPlan() < 0 ? '부족한 돈' : '아직 안 쪼갠 돈'}</span><b>${won(Math.abs(incomeOf(mk(cur.y, cur.m)) - total - savingPlan()))}<u>원</u></b></div></div></section>
     <div class="seg" role="group" aria-label="보기">
       <button data-sub="method" aria-pressed="${sub === 'method'}">통장별</button>
       <button data-sub="list" aria-pressed="${sub === 'list'}">체크리스트</button></div>`;
@@ -411,7 +414,7 @@ function monthView() {
     <span class="sm">${s.date.slice(5).replace('-', '.')} · ${esc(itemName(s.item))} · ${esc(s.cat)} · ${esc(s.method)}</span></span>
     <span class="am">${won(s.amount)}원</span><button class="del" data-del="${s.id}" aria-label="지출 삭제">×</button></div>`).join('')}</div>` : '';
   if (editMode) return head + body + spList + editBar();
-  return head + body + spList + `<p class="note">항목이나 통장 카드를 2초 동안 누르고 있으면 편집 모드가 돼요. 카드를 한 번 누르면 뒤집혀서 메모를 적을 수 있어요.</p>
+  return head + body + spList + `<p class="note">항목이나 통장 카드를 1.5초 동안 누르고 있으면 편집 모드가 돼요. 카드를 한 번 누르면 뒤집혀서 메모를 적을 수 있어요.</p>
     ${fabOpen ? `<div class="fabback" data-fab="close"></div><div class="fabmenu"><button data-open="spend">지출 입력</button><button data-open="add">고정비 추가</button></div>` : ''}
     <div class="qwrap"><form class="qbar" id="qform" autocomplete="off"><input id="q-in" type="text" placeholder="오늘 커피 4500원" aria-label="빠른 지출 입력">
       <button type="submit" class="qgo" aria-label="지출 추가"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5v-11M4.5 8L9 3.5 13.5 8"/></svg></button></form>
@@ -446,7 +449,7 @@ function listBody(list) {
   return html;
 }
 
-/* 결제수단별: 카드마다 체크리스트. 카드를 2초 누르면 그 카드만 편집 모드 */
+/* 결제수단별: 카드마다 체크리스트. 카드를 1.5초 누르면 그 카드만 편집 모드 */
 function flipCard(k, front, title, cls = 'mcard') {
   const memo = S.memo[k] || '', on = !!flipped[k];
   return `<div class="flipwrap"><div class="flipper ${on ? 'flip' : ''}" data-fk="${esc(k)}">${front}
@@ -480,7 +483,7 @@ function methodCard(m, list) {
 function methodGrouped(list) {
   return S.groups.map((g, gi) => {
     const cards = S.methods.filter(m => secOf(m) === g).map(m => methodCard(m, list)).join('');
-    return `<div class="gt gedit"><span>${esc(g)}</span><span class="gbtn">${mvBtns(`gmv="${esc(g)}"`, gi === 0, gi === S.groups.length - 1, g)}<button type="button" data-edit-group="${esc(g)}" aria-label="${esc(g)} 이름 수정">${IPEN}</button></span></div>${cards}${secOfSave() === g ? savingCard() : ''}<button type="button" class="addcard" data-add-card="${esc(g)}">+ 카드 추가</button>`;
+    return `<div class="gt gedit"><span>${esc(g)}</span><span class="gbtn">${mvBtns(`gmv="${esc(g)}"`, gi === 0, gi === S.groups.length - 1, g)}<button type="button" data-edit-group="${esc(g)}" aria-label="${esc(g)} 이름 수정">${IPEN}</button></span></div>${cards}${secOfSave() === g && !S.saveHidden ? savingCard() : ''}<button type="button" class="addcard" data-add-card="${esc(g)}">+ 카드 추가</button>`;
   }).join('') + `<button type="button" class="addcard" data-add-group="1">+ 구분 추가</button>`;
 }
 function editBar() {
@@ -648,7 +651,9 @@ function itemSheet() {
     <div class="field"><label for="f-name">이름</label><input id="f-name" type="text" placeholder="예) 월세" value="${esc(f.name)}" autocomplete="off"></div>
     <div class="field"><label for="f-amt">${isEdit ? '예산 금액' : '금액'}</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0" value="${f.amount}"></div>
     ${isEdit && f.paid ? `<div class="field"><label for="f-act">이번 달 실제 금액</label><input id="f-act" type="number" inputmode="numeric" value="${f.actual}"></div>` : ''}
-    <div class="field"><span>결제일</span>${chips(DAYS.map(([l, v]) => [l, v === null ? 'none' : v]), f.day === null ? 'none' : f.day, 'fday')}</div>
+    <div class="field"><span>결제일 · 매달 이 날짜에 나가요</span>
+      <div class="daygrid">${Array.from({ length: 31 }, (_, i) => i + 1).map(n => `<button type="button" class="dg" data-fday="${n}" aria-pressed="${f.day === n}">${n}</button>`).join('')}</div>
+      ${chips([['말일', 'end'], ['날짜 미정', 'none']], f.day === null ? 'none' : f.day, 'fday')}</div>
     <div class="field"><span>결제수단</span>${chips(S.methods.map(m => [m, m]), f.method, 'fmethod')}</div>
     <div class="field"><span>분류</span>${chips(S.groups.map(g => [g, g]), f.group, 'fgroup')}</div>
     <div class="field"><span>지출 관리</span>${chips([['체크만 하기', '0'], ['예산으로 관리 (지출 기록)', '1']], f.budget ? '1' : '0', 'fbudget')}</div>
@@ -656,20 +661,29 @@ function itemSheet() {
     ${isEdit ? `<button type="button" class="save dng" data-del-item="">${f.confirm ? '정말 삭제할까요? 한 번 더 누르면 삭제돼요' : '항목 삭제'}</button>` : ''}</form></div>`;
 }
 function cardSheet() {
-  const f = sheet, isSave = f.old === '__save__';
+  const f = sheet, isSave = f.old === '__save__', its = f.old && !isSave ? allItems().filter(e => e.method === f.old) : [];
+  if (f.confirm) return `<div class="scrim" data-close="1"><div class="sheet" role="alertdialog" aria-label="카드 삭제 확인">
+    <div class="handle"></div><h2>카드를 삭제할까요?</h2>
+    <div class="warnbox">'${esc(f.name)}' 카드에 항목 ${its.length}개가 있어요. 항목 데이터까지 삭제됩니다. 삭제하시겠습니까?</div>
+    <button type="button" class="save dng" data-del-card="yes">삭제</button>
+    <button type="button" class="save" data-cancel-del="1">취소</button></div></div>`;
   const chips = `<div class="chips">${S.groups.map(g => `<button type="button" class="chip" data-fgroup="${esc(g)}" aria-pressed="${f.group === g}">${esc(g)}</button>`).join('')}</div>`;
+  const kinds = f.old === null && S.saveHidden ? `<div class="field"><span>종류</span><div class="chips"><button type="button" class="chip" data-fctype="normal" aria-pressed="${f.ctype !== 'save'}">일반 카드</button><button type="button" class="chip" data-fctype="save" aria-pressed="${f.ctype === 'save'}">저축·투자 납입 카드</button></div></div>` : '';
+  const asSave = isSave || f.ctype === 'save';
   return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="카드 수정">
     <div class="handle"></div><h2>${f.old === null ? '카드 추가' : '카드 수정'}</h2>
-    <div class="field"><label for="f-name">카드 이름</label><input id="f-name" type="text" placeholder="예) 생활비 통장" value="${esc(f.name)}" ${isSave ? 'disabled' : ''} autocomplete="off"></div>
+    ${kinds}
+    <div class="field"><label for="f-name">카드 이름</label><input id="f-name" type="text" placeholder="예) 생활비 통장" value="${esc(f.ctype === 'save' ? '저축·투자 통장' : f.name)}" ${asSave ? 'disabled' : ''} autocomplete="off"></div>
     <div class="field"><span>속한 구분</span>${chips}</div>
     <button class="save" type="submit">저장</button>
-    ${f.old !== null && !isSave ? `<button type="button" class="save dng" data-del-card="">카드 삭제</button>` : ''}</form></div>`;
+    ${f.old !== null ? `<button type="button" class="save dng" data-del-card="">카드 삭제</button>` : ''}</form></div>`;
 }
 function incomeSheet() {
   const rows = sheet.rows;
   return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="월급 수정">
     <div class="handle"></div><h2>${cur.m}월 수입</h2>
-    ${rows.map((r, i) => `<div class="field incrow"><input data-inc-n="${i}" type="text" placeholder="일자리 이름" value="${esc(r.n)}" autocomplete="off" aria-label="수입 이름"><input data-inc-a="${i}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(String(r.a))}" aria-label="수입 금액"><button type="button" class="del" data-inc-del="${i}" aria-label="삭제">×</button></div>`).join('')}
+    ${rows.map((r, i) => `<div class="incblock"><div class="field incrow"><input data-inc-n="${i}" type="text" placeholder="일자리 이름" value="${esc(r.n)}" autocomplete="off" aria-label="수입 이름"><input data-inc-a="${i}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(String(r.a))}" aria-label="수입 금액"><button type="button" class="del" data-inc-del="${i}" aria-label="삭제">×</button></div>
+      <div class="field incdate"><label for="inc-d${i}">입금일</label><input id="inc-d${i}" data-inc-d="${i}" type="date" value="${esc(r.d || '')}"></div></div>`).join('')}
     <button type="button" class="ghost" data-inc-add="1">+ 수입 추가</button>
     <button class="save" type="submit">저장</button></form></div>`;
 }
@@ -712,14 +726,14 @@ function syncForm() {
   if (g('f-name')) sheet.name = g('f-name').value;
   if (g('f-amt')) sheet.amount = g('f-amt').value;
   if (g('f-pay')) sheet.pay = g('f-pay').value;
-  if (sheet.kind === 'income') sheet.rows = sheet.rows.map((r, i) => ({ n: (document.querySelector(`[data-inc-n="${i}"]`) || { value: r.n }).value, a: (document.querySelector(`[data-inc-a="${i}"]`) || { value: r.a }).value }));
+  if (sheet.kind === 'income') sheet.rows = sheet.rows.map((r, i) => ({ n: (document.querySelector(`[data-inc-n="${i}"]`) || { value: r.n }).value, a: (document.querySelector(`[data-inc-a="${i}"]`) || { value: r.a }).value, d: (document.querySelector(`[data-inc-d="${i}"]`) || { value: r.d || '' }).value }));
   if (g('f-act')) sheet.actual = g('f-act').value;
   if (g('f-date') && g('f-date').value) sheet.date = g('f-date').value;
 }
 
 /* ===== 6. 누르면 일어나는 일 ===== */
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-tab],[data-sub],[data-go],[data-open],[data-fday],[data-fmethod],[data-fgroup],[data-fitem],[data-fcat],[data-fab],[data-del],[data-theme-set],[data-mv],[data-gmv],[data-mmv],[data-edit-item],[data-edit-group],[data-edit-asset],[data-edit-loan],[data-edit-income],[data-bk],[data-add-card],[data-edit-card],[data-del-card],[data-budget-add],[data-budget-del],[data-fbudget],[data-inc-add],[data-inc-del],[data-detail],[data-add-group],[data-edit-done],[data-del-item],[data-del-group],[data-close]');
+  const t = ev.target.closest('[data-tab],[data-sub],[data-go],[data-open],[data-fday],[data-fmethod],[data-fgroup],[data-fitem],[data-fcat],[data-fab],[data-del],[data-theme-set],[data-mv],[data-gmv],[data-mmv],[data-edit-item],[data-edit-group],[data-edit-asset],[data-edit-loan],[data-edit-income],[data-fctype],[data-cancel-del],[data-bk],[data-add-card],[data-edit-card],[data-del-card],[data-budget-add],[data-budget-del],[data-fbudget],[data-inc-add],[data-inc-del],[data-detail],[data-add-group],[data-edit-done],[data-del-item],[data-del-group],[data-close]');
   if (!t) return;
   const d = t.dataset;
   if (d.close) { if (ev.target === t) { sheet = null; render(); } return; }
@@ -740,10 +754,14 @@ document.addEventListener('click', ev => {
   if (d.budgetDel) { S.budget[d.budgetDel] = false; tab = prevTab === 'detail' ? 'budget' : prevTab; save(); render(); return; }
   if (d.addCard !== undefined) { sheet = { kind: 'card', old: null, name: '', group: d.addCard }; render(); return; }
   if (d.editCard !== undefined) { const m = d.editCard; sheet = { kind: 'card', old: m, name: m === '__save__' ? '저축·투자 통장' : (METHOD_TITLE[m] || m), group: m === '__save__' ? secOfSave() : secOf(m) }; render(); return; }
+  if (d.cancelDel !== undefined) { sheet.confirm = false; render(); return; }
   if (d.delCard !== undefined) {
     const m = sheet.old;
-    if (allItems().some(e => e.method === m)) { toast('항목을 다른 카드로 옮긴 뒤에 삭제할 수 있어요'); return; }
+    if (m === '__save__') { S.saveHidden = true; sheet = null; save(); render(); return; }
+    const its = allItems().filter(e => e.method === m);
     if (S.methods.length <= 1) { toast('카드는 하나 이상 있어야 해요'); return; }
+    if (its.length && d.delCard !== 'yes') { syncForm(); sheet.confirm = true; render(); return; }
+    its.forEach(e => { S.hidden[e.id] = true; });
     S.methods = S.methods.filter(x => x !== m); delete S.methodSec[m]; sheet = null; editMode = null; save(); render(); return;
   }
   if (d.bk === 'export') {
@@ -758,8 +776,8 @@ document.addEventListener('click', ev => {
     if (!bkConfirm) { bkConfirm = true; render(); return; }
     S = obj; ensure(); save(); backupText = ''; bkConfirm = false; render(); toast('복원했어요'); return;
   }
-  if (d.editIncome) { sheet = { kind: 'income', rows: incomeList(mk(cur.y, cur.m)).map(r => ({ n: r.n, a: r.a })) }; render(); return; }
-  if (d.incAdd) { syncForm(); sheet.rows.push({ n: '', a: '' }); render(); return; }
+  if (d.editIncome) { sheet = { kind: 'income', rows: incomeList(mk(cur.y, cur.m)).map(r => ({ n: r.n, a: r.a, d: r.d || '' })) }; render(); return; }
+  if (d.incAdd) { syncForm(); sheet.rows.push({ n: '', a: '', d: '' }); render(); return; }
   if (d.incDel !== undefined) { syncForm(); sheet.rows.splice(Number(d.incDel), 1); render(); return; }
   if (d.editLoan) { sheet = { kind: 'loan', amount: String(loanBal()), pay: '' }; render(); return; }
   if (d.editAsset) { const a = ASSETS.find(x => x.id === d.editAsset); if (a) sheet = { kind: 'asset', id: a.id, name: a.n, amount: String(assetVal(a)) }; render(); return; }
@@ -793,11 +811,12 @@ document.addEventListener('click', ev => {
     const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
     sheet = { kind: 'spend', name: '', amount: '', item: first.id, cat: CATS[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
   }
-  if (sheet && (d.fbudget !== undefined || d.fday !== undefined || d.fmethod !== undefined || d.fgroup !== undefined || d.fitem !== undefined || d.fcat !== undefined)) {
+  if (sheet && (d.fctype !== undefined || d.fbudget !== undefined || d.fday !== undefined || d.fmethod !== undefined || d.fgroup !== undefined || d.fitem !== undefined || d.fcat !== undefined)) {
     syncForm();
     if (d.fitem !== undefined) { sheet.item = d.fitem; const it = allItems().find(p => p.id === d.fitem); if (it) sheet.method = it.method; }
     if (d.fcat !== undefined) sheet.cat = d.fcat;
     if (d.fbudget !== undefined) sheet.budget = d.fbudget === '1';
+    if (d.fctype !== undefined) sheet.ctype = d.fctype;
     if (d.fday !== undefined) sheet.day = d.fday === 'none' ? null : (d.fday === 'end' ? 'end' : Number(d.fday));
     if (d.fmethod !== undefined) sheet.method = d.fmethod;
     if (d.fgroup !== undefined) sheet.group = d.fgroup;
@@ -835,6 +854,7 @@ document.addEventListener('submit', ev => {
   if (sheet.kind === 'card') {
     const f = sheet;
     if (f.old === '__save__') { S.saveSec = f.group; sheet = null; save(); render(); return; }
+    if (f.old === null && f.ctype === 'save') { S.saveHidden = false; S.saveSec = f.group; sheet = null; save(); render(); return; }
     if (!name) return;
     if (f.old === null) {
       if (S.methods.includes(name)) { toast('이미 있는 카드 이름이에요'); return; }
@@ -850,7 +870,7 @@ document.addEventListener('submit', ev => {
     }
     sheet = null; save(); render(); return;
   }
-  if (sheet.kind === 'income') { S.income[mk(cur.y, cur.m)] = sheet.rows.filter(r => r.n.trim() || Number(r.a)).map(r => ({ n: r.n.trim() || '수입', a: Math.max(0, Math.round(Number(r.a) || 0)) })); sheet = null; save(); render(); return; }
+  if (sheet.kind === 'income') { S.income[mk(cur.y, cur.m)] = sheet.rows.filter(r => r.n.trim() || Number(r.a)).map(r => ({ n: r.n.trim() || '수입', a: Math.max(0, Math.round(Number(r.a) || 0)), d: r.d || '' })); sheet = null; save(); render(); return; }
   if (sheet.kind === 'loan') { S.loanBal = Math.max(0, amount - Math.max(0, Math.round(Number(sheet.pay) || 0))); sheet = null; save(); render(); return; }
   if (sheet.kind === 'asset') { const a = ASSETS.find(x => x.id === sheet.id); S.assetBase[a.id] = amount - contribSum(a.c); sheet = null; save(); render(); return; }
   if (sheet.kind === 'group') {
@@ -899,7 +919,7 @@ document.addEventListener('change', ev => {
 function curTheme() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 try { const th = localStorage.getItem('budget-theme'); if (['light', 'dark', 'espresso'].includes(th)) document.documentElement.dataset.theme = th; } catch (e) {}
 
-/* 항목이나 결제수단 카드를 2초 눌러 편집 모드로 */
+/* 항목이나 결제수단 카드를 1.5초 눌러 편집 모드로 */
 let lpTimer = null, lpEl = null, lpX = 0, lpY = 0, lpFired = 0, lpHold = false;
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { if (lpHold) { lpHold = false; lpFired = Date.now(); } }));
 /* 길게 누른 뒤 손을 뗄 때 생기는 클릭(체크 토글 등)은 무시해요 */
@@ -913,7 +933,7 @@ document.addEventListener('pointerdown', ev => {
     lpStop(); lpFired = Date.now(); lpHold = true; fabOpen = false;
     editMode = k === 'list' ? { view: 'list' } : { view: 'method', m: k.slice(2) };
     render(); if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
-  }, 2000);
+  }, 1500);
 });
 document.addEventListener('pointermove', ev => { if (lpTimer && Math.hypot(ev.clientX - lpX, ev.clientY - lpY) > 10) lpStop(); });
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, lpStop));
