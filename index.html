@@ -115,7 +115,7 @@ input[type=checkbox]:checked::after { content: ""; position: absolute; left: 8px
 .dsum b { color: var(--fg); font-weight: 500; }
 .addbtn { background: var(--accent); color: var(--on-accent); border-radius: 14px; padding: 14px; font-weight: 500; font-size: 15px; }
 .row.tap { cursor: pointer; }
-.topbar { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+.topbar { display: flex; justify-content: space-between; margin-bottom: -6px; }
 .gear { width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--sub); display: grid; place-items: center; }
 .back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--accent); padding: 8px 4px; align-self: flex-start; }
 .grip { width: 30px; height: 40px; display: grid; place-items: center; color: var(--sub); touch-action: none; cursor: grab; flex: none; border-radius: 8px; background: var(--bg); }
@@ -128,12 +128,13 @@ nav .in { width: 100%; max-width: 480px; display: flex; }
 nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--sub); padding: 4px 0; }
 nav button[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 5; }
-.sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 32px 32px 0 0; padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.sheet { position: relative; width: 100%; max-width: 480px; max-height: 75vh; max-height: 75dvh; overscroll-behavior: contain; overflow-y: auto; background: var(--card); border-radius: 32px 32px 0 0; padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.sclose { position: sticky; top: 0; z-index: 2; align-self: flex-end; width: 32px; height: 32px; margin: -6px 0 -48px; border-radius: 50%; background: var(--bg); color: var(--sub); font-size: 20px; line-height: 1; display: grid; place-items: center; flex: none; }
 .sheet .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
 .sheet h2 { margin: 0; font: 500 22px/1.3 var(--serif); }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field > label, .field > span { font-size: 12px; color: var(--sub); }
-.field input[type=text], .field input[type=number] { font: inherit; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; }
+.field input[type=text], .field input[type=number] { min-height: 50px; font: inherit; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 10px 16px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--sub); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -187,11 +188,23 @@ button:disabled { opacity: .3; cursor: default; }
 .incrow input[type=date] { font-size: 13px; padding: 11px 6px; min-height: 44px; }
 .incrow .del { width: 28px; height: 28px; }
 .inchead { font-size: 11px; color: var(--sub); padding-left: 2px; }
+.field input[type=date]::-webkit-date-and-time-value { text-align: left; }
+.field input[type=date]::-webkit-calendar-picker-indicator { margin-left: auto; }
+.catnav { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.catnav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+.catrow .bar { margin-top: 6px; }
 .addcard { width: 100%; padding: 14px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--sub); font-size: 13px; font-weight: 500; }
 .bcard { background: var(--card); border-radius: 30px; padding: 30px 33px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; text-align: left; box-shadow: 0 3px 20px rgba(0,0,0,.05); }
 .bcard h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .bcard.back textarea { font-size: 18px; min-height: 150px; }
 .bcard .more { align-self: flex-start; font-size: 16px; font-weight: 500; color: var(--accent); padding: 6px 0; }
+.brecent { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.brow { display: flex; gap: 12px; align-items: baseline; font-size: 18px; }
+.brow .bd { color: var(--sub); font-size: 15px; font-variant-numeric: tabular-nums; flex: none; }
+.brow .bt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .bm { font-variant-numeric: tabular-nums; flex: none; }
+.bact { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.baddbtn { background: var(--accent); color: var(--on-accent); border-radius: 16px; padding: 14px 22px; font-size: 18px; font-weight: 500; }
 .bcard .bn { font-size: 22px; font-weight: 500; }
 .bcard .bamt { font: 700 36px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
 .bcard .bamt u { font-size: 21px; text-decoration: none; font-weight: 500; margin-left: 2px; }
@@ -215,7 +228,7 @@ button:disabled { opacity: .3; cursor: default; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(154px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 13px; z-index: 6; max-width: calc(100% - 40px); text-align: center; }
 .fabmenu { position: fixed; z-index: 4; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(154px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .fabmenu button { background: var(--card); color: var(--ink); border-radius: 99px; padding: 14px 22px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.field input[type=date] { font: inherit; padding: 13px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; min-height: 50px; }
+.field input[type=date] { -webkit-appearance: none; appearance: none; display: block; text-align: left; font: inherit; padding: 13px 16px; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); width: 100%; min-height: 50px; }
 @media (prefers-reduced-motion: no-preference) { .bar i { transition: width .25s; } }
 </style>
 </head>
@@ -240,6 +253,7 @@ const METHODS = ['송금', '카드', '계좌'];
 const METHOD_TITLE = { '송금': '송금할 돈', '카드': '카드 결제 예정', '계좌': '내 계좌에서 나갈 돈' };
 const DAYS = [['5일', 5], ['22일', 22], ['말일', 'end'], ['날짜 미정', null]];
 const GROUPS = ['집 생활비'];
+const CATS = ['식비', '교통', '쇼핑', '문화·취미', '의료', '기타'];
 
 const ASSETS = [
   { id: 'isa', c: 'k3', n: 'ISA', meta: '증권사 · 월 50만원', v: 0, kind: 'invest' },
@@ -311,7 +325,7 @@ function syncIn(ym) {
 }
 function serialize() { syncOut(); const o = { ...S }; LKEYS.forEach(k => delete o[k]); delete o.curYm; return JSON.stringify(o); }
 function ensure() {
-  S.spends = S.spends || []; S.income = S.income || {};
+  S.spends = S.spends || []; S.income = S.income || {}; S.cats = S.cats || CATS.slice();
   if (!S.layouts) {
     /* 예전 데이터: 지금까지의 구성을 이번 달 구성으로 옮겨요 */
     S.layouts = {}; S.curYm = ymNow(); fillLayout();
@@ -329,7 +343,6 @@ ensure();
 const flipped = {};
 let backupText = '', bkConfirm = false;
 let tab = 'month', sub = 'method', sheet = null, prevTab = 'month', detailId = null, fabOpen = false, editing = null, editMode = null;
-const CATS = ['식비', '교통', '쇼핑', '문화·취미', '의료', '기타'];
 
 /* ===== 4. 계산 도우미 ===== */
 /* 체크된 매달 납입(월 이동과 상관없이 모두)의 합. 체크를 풀면 자동으로 빠져요 */
@@ -443,13 +456,14 @@ function monthView() {
 const ic = p => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IGEAR = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5l1.1 1.9 2.2-.5.9 2.1 2.1.9-.5 2.2 1.9 1.1-1.9 1.1.5 2.2-2.1.9-.9 2.1-2.2-.5L10 17.5l-1.1-1.9-2.2.5-.9-2.1-2.1-.9.5-2.2L2.3 10l1.9-1.1-.5-2.2 2.1-.9.9-2.1 2.2.5z"/></svg>';
 const IGRIP = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="4" r="1.3"/><circle cx="10.5" cy="4" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/><circle cx="10.5" cy="12" r="1.3"/></svg>';
-const topbar = () => `<div class="topbar"><button class="gear" data-tab="settings" aria-label="설정">${IGEAR}</button></div>`;
+const IMENU = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h12M4 13h12"/></svg>';
+const topbar = () => `<div class="topbar"><button class="gear" data-tab="cats" aria-label="카테고리 설정">${IMENU}</button><button class="gear" data-tab="settings" aria-label="설정">${IGEAR}</button></div>`;
 const IPLUS = ic('<path d="M8 3v10M3 8h10"/>');
 const IUP = ic('<path d="M4 10l4-4 4 4"/>'), IDN = ic('<path d="M4 6l4 4 4-4"/>'), IPEN = ic('<path d="M3 13l.8-3L11 2.8 13.2 5 6 12.2 3 13z"/>');
 const mvBtns = (attrs, first, last, label) => `<button type="button" data-${attrs} data-dir="-1" ${first ? 'disabled' : ''} aria-label="${esc(label)} 위로">${IUP}</button><button type="button" data-${attrs} data-dir="1" ${last ? 'disabled' : ''} aria-label="${esc(label)} 아래로">${IDN}</button>`;
 const metaOf = e => `${dayLabel(e)} · ${e.method}${e.spentSum ? ' · 쓴 돈 ' + won(e.spentSum) + '원' : ''}`;
 const editRow = (e, scope, sv, first, last) => `<div class="row edit"><span class="mv">${mvBtns(`mv="${e.id}" data-scope="${scope}" data-sv="${esc(sv)}"`, first, last, e.name)}</span>
-  <span class="tx"><span class="nm">${esc(e.name)}</span><span class="sm">${esc(metaOf(e))}</span></span><span class="am">${won(e.amount)}원</span>
+  <span class="tx"><span class="nm">${esc(e.name)}${S.budget[e.id] ? ' <i class="tag">예산</i>' : ''}</span><span class="sm">${esc(metaOf(e))}</span></span><span class="am">${won(e.amount)}원</span>
   <button type="button" class="pen" data-edit-item="${e.id}" aria-label="${esc(e.name)} 수정">${IPEN}</button></div>`;
 
 /* 체크리스트: 구분(집 생활비, 저축·투자 등)별로 묶어서 보여줘요 */
@@ -491,7 +505,7 @@ function methodCard(m, list) {
     const ed = editMode && editMode.view === 'method' && editMode.m === m;
     const title = METHOD_TITLE[m] || m;
     const rowsHtml = rows.map((e, i) => ed
-      ? `<div class="mrow medit" data-drow="${e.id}"><span class="grip" data-drag="${e.id}" aria-label="${esc(e.name)} 끌어서 순서 바꾸기" role="button">${IGRIP}</span><span class="mn">${esc(e.name)}</span><span class="ma">${won(e.amount)}원</span><button type="button" class="pen" data-edit-item="${e.id}" aria-label="${esc(e.name)} 수정">${IPEN}</button></div>`
+      ? `<div class="mrow medit" data-drow="${e.id}"><span class="grip" data-drag="${e.id}" aria-label="${esc(e.name)} 끌어서 순서 바꾸기" role="button">${IGRIP}</span><span class="mn">${esc(e.name)}${S.budget[e.id] ? ' <i class="tag">예산</i>' : ''}</span><span class="ma">${won(e.amount)}원</span><button type="button" class="pen" data-edit-item="${e.id}" aria-label="${esc(e.name)} 수정">${IPEN}</button></div>`
       : (S.budget[e.id]
         ? `<div class="mrow ${e.paid ? 'done' : ''}"><label class="ckl"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"></label><span class="mn opn" data-detail="${e.id}" role="button" tabindex="0">${esc(e.name)} <i class="tag">예산</i></span><span class="ma opn" data-detail="${e.id}">${won(e.paid ? e.actual : e.amount)}원</span></div>`
         : `<label class="mrow ${e.paid ? 'done' : ''}"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"><span class="mn">${esc(e.name)}</span><span class="ma">${won(e.paid ? e.actual : e.amount)}원</span></label>`)).join('');
@@ -539,10 +553,13 @@ function budgetView() {
   const rows = all.filter(e => S.budget[e.id]).map(e => ({ e, spent: sum(S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).map(x => x.amount)) }));
   const others = all.filter(e => !S.budget[e.id]);
   return `${topbar()}<div class="title"><h1>예산</h1><span>${cur.y}년 ${cur.m}월</span></div>
-    ${rows.length ? rows.map(({ e, spent }) => { const left = e.amount - spent, k = 'b:' + e.id; return flipCard(k, `<div class="bcard front"><span class="bn">${esc(e.name)}${memoTag(k)}</span>
+    ${rows.length ? rows.map(({ e, spent }) => { const left = e.amount - spent, k = 'b:' + e.id;
+      const all = S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).sort((p, q) => q.date.localeCompare(p.date)), rec = all.slice(0, 5);
+      return flipCard(k, `<div class="bcard front"><span class="bn">${esc(e.name)}${memoTag(k)}</span>
       <span class="bamt">${won(Math.abs(left))}<u>원 ${left < 0 ? '초과' : '남음'}</u></span>${bar(e.amount ? Math.min(1, spent / e.amount) : 0)}
       <span class="bs">${won(e.amount)}원 중 ${won(spent)}원 사용</span>
-      <button type="button" class="more" data-detail="${e.id}">지출 입력·내역 보기 ›</button></div>`, e.name, 'bcard'); }).join('') : '<p class="note">아직 예산 항목이 없어요. 아래에서 추가해 보세요.</p>'}
+      ${rec.length ? `<div class="brecent">${rec.map(x => `<div class="brow"><span class="bd">${x.date.slice(5).replace('-', '.')}</span><span class="bt">${esc(x.memo || x.cat)} <i class="tag">${esc(x.cat)}</i></span><span class="bm">${won(x.amount)}원</span></div>`).join('')}</div>` : '<span class="bs">아직 적은 지출이 없어요</span>'}
+      <div class="bact"><button type="button" class="baddbtn" data-open="spend-item" data-item="${e.id}">+ 지출 추가</button><button type="button" class="more" data-detail="${e.id}">${all.length > 5 ? `전체 ${all.length}건 ›` : '상세 ›'}</button></div></div>`, e.name, 'bcard'); }).join('') : '<p class="note">아직 예산 항목이 없어요. 아래에서 추가해 보세요.</p>'}
     ${others.length ? `<div class="gt">예산으로 추가</div><div class="chips">${others.map(e => `<button type="button" class="chip" data-budget-add="${e.id}">+ ${esc(e.name)}</button>`).join('')}</div>` : ''}`;
 }
 
@@ -557,8 +574,6 @@ function detailView() {
     <section class="card"><span class="lbl">예산 총액</span>${big(e.amount)}${bar(e.amount ? Math.min(1, spent / e.amount) : 0)}
       <div class="stats"><div><span class="lbl">${left < 0 ? '초과한 돈' : '남은 돈'}</span><b>${won(Math.abs(left))}<u>원</u></b></div>
         <div><span class="lbl">쓴 돈</span><b>${won(spent)}<u>원</u></b></div></div></section>
-    <div class="list"><div class="row"><label class="ckl"><input type="checkbox" data-chk="${key(e.id)}" ${e.paid ? 'checked' : ''} aria-label="${esc(e.name)} 완료"></label>
-      <span class="tx"><span class="nm">${e.paid ? '완료로 체크됨' : '아직 체크 안 됨'}</span><span class="sm">${dayLabel(e)} · ${esc(gOf(e))}</span></span></div></div>
     ${can ? `<button class="addbtn" data-open="spend-item" data-item="${e.id}">이 예산에 지출 입력</button>` : `<p class="note">저축·투자 항목은 지출을 적지 않고 체크만 해요.</p>`}
     <div class="gt">지출 내역</div>
     ${sp.length ? `<div class="list">${sp.map(x => `<div class="row"><span class="tx"><span class="nm">${esc(x.memo || x.cat)}</span>
@@ -567,6 +582,32 @@ function detailView() {
     <button class="ghost" data-budget-del="${e.id}">예산에서 빼기</button>`;
 }
 
+function catsView() {
+  const ym = mk(cur.y, cur.m), pm = cur.m === 1 ? mk(cur.y - 1, 12) : mk(cur.y, cur.m - 1);
+  const tally = pre => { const by = {}; S.spends.filter(x => x.date.startsWith(pre)).forEach(x => { by[x.cat] = (by[x.cat] || 0) + x.amount; }); return by; };
+  const by = tally(ym), prev = tally(pm), total = sum(Object.values(by));
+  const names = S.cats.concat(Object.keys(by).filter(k => !S.cats.includes(k)));
+  const rows = names.map(n => ({ n, a: by[n] || 0, p: prev[n] || 0, own: S.cats.includes(n) })).sort((x, y) => y.a - x.a);
+  const top = rows[0] && rows[0].a ? rows[0] : null, max = top ? top.a : 1;
+  return `<button class="back" data-tab="back">${chev('l')}돌아가기</button>
+    <div class="title"><h1>카테고리</h1><span>지출 패턴</span></div>
+    <div class="catnav"><button data-go="-1" aria-label="이전 달">${chev('l')}</button><b>${cur.y}년 ${cur.m}월</b><button data-go="1" aria-label="다음 달">${chev('r')}</button></div>
+    <section class="card"><span class="lbl">이번 달 지출</span>${big(total)}
+      <span class="sm lbl">${top ? `가장 많이 쓴 곳은 ${esc(top.n)} · ${Math.round(top.a / total * 100)}%` : '아직 기록된 지출이 없어요'}</span></section>
+    <div class="gt">카테고리별</div>
+    <div class="list">${rows.map(r => { const diff = r.a - r.p; return `<div class="row tap catrow" ${r.own ? `data-edit-cat="${esc(r.n)}" role="button" tabindex="0"` : ''}><span class="tx"><span class="nm">${esc(r.n)}${r.own ? '' : ' <i class="tag">삭제된 카테고리</i>'}</span>
+      <span class="sm">${total ? Math.round(r.a / total * 100) : 0}% · 전월 ${r.p ? (diff >= 0 ? '+' : '−') + won(Math.abs(diff)) + '원' : '기록 없음'}</span>${bar(r.a / max)}</span><span class="am">${won(r.a)}원</span></div>`; }).join('')}</div>
+    <button type="button" class="addcard" data-add-cat="1">+ 카테고리 추가</button>
+    <p class="note">여기서 만든 카테고리가 지출 입력의 '분류'로 쓰여요. 이름을 누르면 수정하거나 삭제할 수 있어요.</p>`;
+}
+function catSheet() {
+  const f = sheet;
+  return `<div class="scrim" data-close="1"><form class="sheet" id="addform" role="dialog" aria-label="카테고리">
+    <div class="handle"></div><h2>${f.old === null ? '카테고리 추가' : '카테고리 수정'}</h2>
+    <div class="field"><label for="f-name">이름</label><input id="f-name" type="text" placeholder="예) 식비, 뷰티" value="${esc(f.name)}" autocomplete="off"></div>
+    <button class="save" type="submit">저장</button>
+    ${f.old !== null ? '<button type="button" class="save dng" data-del-cat="1">카테고리 삭제</button>' : ''}</form></div>`;
+}
 function settingsView() {
   return `<button class="back" data-tab="back">${chev('l')}돌아가기</button>
     <div class="title"><h1>설정</h1></div>
@@ -649,12 +690,15 @@ function spendSheet() {
     <div class="field"><label for="f-name">내용</label><input id="f-name" type="text" placeholder="예) 점심, 택시" value="${esc(f.name)}" autocomplete="off"></div>
     <div class="field"><label for="f-amt">금액</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0" value="${f.amount}"></div>
     <div class="field"><span>고정비(예산)</span>${chips(items.map(p => [p.name, p.id]), f.item, 'fitem')}</div>
-    <div class="field"><span>분류</span>${chips(CATS.map(c => [c, c]), f.cat, 'fcat')}</div>
+    <div class="field"><span>분류</span>${chips(S.cats.map(c => [c, c]), f.cat, 'fcat')}</div>
     <div class="field"><span>결제수단</span>${chips(S.methods.map(m => [m, m]), f.method, 'fmethod')}</div>
     <button class="save" type="submit">저장</button></form></div>`;
 }
 function sheetView() {
   if (!sheet) return '';
+  return sheetBody().replace('<div class="handle"></div>', '<div class="handle"></div><button type="button" class="sclose" data-xclose="1" aria-label="닫기">×</button>');
+}
+function sheetBody() {
   if (sheet.kind === 'spend') return spendSheet();
   if (sheet.kind === 'group') return groupSheet();
   if (sheet.kind === 'asset') return assetSheet();
@@ -662,6 +706,7 @@ function sheetView() {
   if (sheet.kind === 'income') return incomeSheet();
   if (sheet.kind === 'card') return cardSheet();
   if (sheet.kind === 'loadm') return loadSheet();
+  if (sheet.kind === 'cat') return catSheet();
   return itemSheet();
 }
 /* 고정비 추가와 항목 수정이 같은 팝업을 써요 */
@@ -748,7 +793,7 @@ function groupSheet() {
 function render() {
   if (S.curYm !== mk(cur.y, cur.m)) { syncOut(); syncIn(mk(cur.y, cur.m)); }
   document.getElementById('nav').innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${svg(k)}<span>${l}</span></button>`).join('');
-  document.getElementById('app').innerHTML = ({ month: monthView, assets: assetsView, lent: lentView, invest: investView, budget: budgetView, wish: wishView, settings: settingsView, detail: detailView })[tab]();
+  document.getElementById('app').innerHTML = ({ month: monthView, assets: assetsView, lent: lentView, invest: investView, budget: budgetView, cats: catsView, wish: wishView, settings: settingsView, detail: detailView })[tab]();
   document.getElementById('sheet').innerHTML = sheetView();
   const ed = document.querySelector('[data-act-amt]');
   if (ed) { ed.focus(); ed.select(); }
@@ -766,9 +811,10 @@ function syncForm() {
 
 /* ===== 6. 누르면 일어나는 일 ===== */
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-tab],[data-sub],[data-go],[data-open],[data-fday],[data-fmethod],[data-fgroup],[data-fitem],[data-fcat],[data-fab],[data-del],[data-theme-set],[data-mv],[data-gmv],[data-mmv],[data-edit-item],[data-edit-group],[data-edit-asset],[data-edit-loan],[data-edit-income],[data-add-item],[data-load-month],[data-fsrc],[data-fctype],[data-cancel-del],[data-bk],[data-add-card],[data-edit-card],[data-del-card],[data-budget-add],[data-budget-del],[data-fbudget],[data-inc-add],[data-inc-del],[data-detail],[data-add-group],[data-edit-done],[data-del-item],[data-del-group],[data-close]');
+  const t = ev.target.closest('[data-tab],[data-sub],[data-go],[data-open],[data-fday],[data-fmethod],[data-fgroup],[data-fitem],[data-fcat],[data-fab],[data-del],[data-theme-set],[data-mv],[data-gmv],[data-mmv],[data-edit-item],[data-edit-group],[data-edit-asset],[data-edit-loan],[data-edit-income],[data-del-cat],[data-xclose],[data-edit-cat],[data-add-cat],[data-add-item],[data-load-month],[data-fsrc],[data-fctype],[data-cancel-del],[data-bk],[data-add-card],[data-edit-card],[data-del-card],[data-budget-add],[data-budget-del],[data-fbudget],[data-inc-add],[data-inc-del],[data-detail],[data-add-group],[data-edit-done],[data-del-item],[data-del-group],[data-close]');
   if (!t) return;
   const d = t.dataset;
+  if (d.xclose !== undefined) { sheet = null; render(); return; }
   if (d.close) { if (ev.target === t) { sheet = null; render(); } return; }
   if (d.fab) { fabOpen = d.fab === 'toggle' ? !fabOpen : false; render(); return; }
   if (d.del) { S.spends = S.spends.filter(s => s.id !== d.del); save(); render(); return; }
@@ -811,6 +857,12 @@ document.addEventListener('click', ev => {
   }
   if (d.addItem !== undefined) { sheet = { kind: 'fixed', budget: false, name: '', amount: '', day: 'end', method: d.addItem, group: S.groups[0] }; render(); return; }
   if (d.loadMonth !== undefined) { sheet = { kind: 'loadm', src: null }; render(); return; }
+  if (d.addCat !== undefined) { sheet = { kind: 'cat', old: null, name: '' }; render(); return; }
+  if (d.editCat !== undefined) { sheet = { kind: 'cat', old: d.editCat, name: d.editCat }; render(); return; }
+  if (d.delCat !== undefined) {
+    if (S.cats.length <= 1) { toast('카테고리는 하나 이상 있어야 해요'); return; }
+    S.cats = S.cats.filter(c => c !== sheet.old); sheet = null; save(); render(); return;
+  }
   if (d.editIncome) { sheet = { kind: 'income', rows: incomeList(mk(cur.y, cur.m)).map(r => ({ n: r.n, a: r.a, d: r.d || '' })) }; render(); return; }
   if (d.incAdd) { syncForm(); sheet.rows.push({ n: '', a: '', d: '' }); render(); return; }
   if (d.incDel !== undefined) { syncForm(); sheet.rows.splice(Number(d.incDel), 1); render(); return; }
@@ -831,7 +883,7 @@ document.addEventListener('click', ev => {
     S.groups = S.groups.filter(x => x !== g); sheet = null; save(); render(); return;
   }
   if (d.themeSet) { document.documentElement.dataset.theme = d.themeSet; try { localStorage.setItem('budget-theme', d.themeSet); } catch (e) {} }
-  if (d.tab) { if (d.tab === 'back') tab = prevTab; else { if (d.tab === 'settings' && tab !== 'settings') prevTab = tab; tab = d.tab; } fabOpen = false; editMode = null; window.scrollTo(0, 0); }
+  if (d.tab) { if (d.tab === 'back') tab = prevTab; else { if ((d.tab === 'settings' || d.tab === 'cats') && tab !== d.tab) prevTab = tab; tab = d.tab; } fabOpen = false; editMode = null; window.scrollTo(0, 0); }
   if (d.sub) { sub = d.sub; editMode = null; }
   if (d.go) { cur.m += Number(d.go); if (cur.m > 12) { cur.m = 1; cur.y++; } if (cur.m < 1) { cur.m = 12; cur.y--; } }
   if (d.open === 'add' && !S.methods.length) { fabOpen = false; toast('먼저 카드를 만들어 주세요'); }
@@ -839,13 +891,13 @@ document.addEventListener('click', ev => {
   if (d.open === 'spend-item') {
     const it = allItems().find(p => p.id === d.item);
     const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
-    if (it) sheet = { kind: 'spend', name: '', amount: '', item: it.id, cat: CATS[0], method: it.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+    if (it) sheet = { kind: 'spend', name: '', amount: '', item: it.id, cat: S.cats[0], method: it.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
   }
   if (d.open === 'spend') {
     fabOpen = false;
     const first = spendItems()[0];
     const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
-    sheet = { kind: 'spend', name: '', amount: '', item: first.id, cat: CATS[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+    sheet = { kind: 'spend', name: '', amount: '', item: first.id, cat: S.cats[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
   }
   if (sheet && (d.fsrc !== undefined || d.fctype !== undefined || d.fbudget !== undefined || d.fday !== undefined || d.fmethod !== undefined || d.fgroup !== undefined || d.fitem !== undefined || d.fcat !== undefined)) {
     syncForm();
@@ -874,7 +926,8 @@ function quickAdd(text) {
   const memo = clean.replace(m[0], '').replace(/오늘|어제/g, '').trim() || '지출';
   const rules = [[/커피|점심|저녁|아침|밥|식당|배달|간식|카페/, '식비'], [/택시|버스|지하철|기차|주유|교통/, '교통'],
     [/병원|약국|의료/, '의료'], [/영화|전시|도예|테니스|취미/, '문화·취미'], [/쇼핑|옷|마트|다이소/, '쇼핑']];
-  const cat = (rules.find(r => r[0].test(clean)) || [0, '기타'])[1];
+  const guess = (rules.find(r => r[0].test(clean)) || [0, '기타'])[1];
+  const cat = S.cats.includes(guess) ? guess : (S.cats.includes('기타') ? '기타' : S.cats[0]);
   const items = spendItems();
   const item = items.find(p => p.id === 'live') || items[0];
   const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
@@ -888,6 +941,13 @@ document.addEventListener('submit', ev => {
   if (ev.target.id === 'qform') { quickAdd(document.getElementById('q-in').value); return; }
   syncForm();
   const name = (sheet.name || '').trim(), amount = Math.max(0, Math.round(Number(sheet.amount) || 0));
+  if (sheet.kind === 'cat') {
+    const nm = (sheet.name || '').trim(); if (!nm) return;
+    if (nm !== sheet.old && S.cats.includes(nm)) { toast('이미 있는 카테고리예요'); return; }
+    if (sheet.old === null) S.cats.push(nm);
+    else if (nm !== sheet.old) { S.cats[S.cats.indexOf(sheet.old)] = nm; S.spends.forEach(x => { if (x.cat === sheet.old) x.cat = nm; }); }
+    sheet = null; save(); render(); return;
+  }
   if (sheet.kind === 'loadm') {
     if (!sheet.src || !S.layouts[sheet.src]) return;
     syncOut(); const L = JSON.parse(JSON.stringify(S.layouts[sheet.src])); LKEYS.forEach(k => { S[k] = L[k]; }); syncOut(); fillLayout();
@@ -983,6 +1043,26 @@ document.addEventListener('pointermove', ev => { if (lpTimer && Math.hypot(ev.cl
 document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-lp]')) ev.preventDefault(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.actAmt !== undefined) ev.target.blur(); });
 document.addEventListener('focusout', ev => { if (ev.target.dataset && ev.target.dataset.actAmt !== undefined && editing !== null) { editing = null; render(); } });
+
+/* 모달을 아래로 밀면 닫혀요 */
+let swp = null;
+document.addEventListener('touchstart', ev => {
+  const sh = ev.target.closest('.sheet'); if (!sh || ev.touches.length !== 1 || ev.target.closest('textarea')) { swp = null; return; }
+  swp = { sh, y: ev.touches[0].clientY, dy: 0, on: false, top: sh.scrollTop <= 0 };
+}, { passive: true });
+document.addEventListener('touchmove', ev => {
+  if (!swp) return;
+  const dy = ev.touches[0].clientY - swp.y; swp.dy = dy;
+  if (!swp.on && dy > 8 && swp.top && swp.sh.scrollTop <= 0) { swp.on = true; swp.sh.style.transition = 'none'; }
+  if (swp.on) { ev.preventDefault(); swp.sh.style.transform = `translateY(${Math.max(0, dy)}px)`; }
+}, { passive: false });
+function swipeEnd() {
+  if (!swp) return; const { sh, dy, on } = swp; swp = null; if (!on) return;
+  sh.style.transition = 'transform .2s ease';
+  if (dy > 100) { sh.style.transform = 'translateY(100%)'; setTimeout(() => { sheet = null; render(); }, 190); }
+  else sh.style.transform = '';
+}
+document.addEventListener('touchend', swipeEnd); document.addEventListener('touchcancel', swipeEnd);
 
 /* 카드를 누르면 뒤집혀서 메모면이 나와요 */
 document.addEventListener('click', ev => {
