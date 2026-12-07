@@ -202,6 +202,7 @@ button:disabled { opacity: .3; cursor: default; }
 .brow { display: flex; gap: 12px; align-items: baseline; font-size: 18px; }
 .brow .bd { color: var(--sub); font-size: 15px; font-variant-numeric: tabular-nums; flex: none; }
 .brow .bt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bnote { display: block; font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; }
 .brow .bm { font-variant-numeric: tabular-nums; flex: none; }
 .bact { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
 .baddbtn { background: var(--accent); color: var(--on-accent); border-radius: 16px; padding: 14px 22px; font-size: 18px; font-weight: 500; }
@@ -385,10 +386,11 @@ function entries() {
   const ym = mk(cur.y, cur.m);
   return allItems().map(it => {
     const k = key(it.id), paid = !!S.checks[k], actual = S.actual[k] ?? it.amount;
-    const spentSum = sum(S.spends.filter(s => s.item === it.id && s.date.startsWith(ym)).map(s => s.amount));
+    const spentSum = sum(S.spends.filter(s => s.item === it.id && spYm(s) === ym).map(s => s.amount));
     return { ...it, paid, actual, spentSum, out: paid ? actual : spentSum, rem: paid ? 0 : Math.max(0, it.amount - spentSum) };
   }).sort((a, b) => orderIdx(a.id) - orderIdx(b.id));
 }
+const spYm = x => x.ym || x.date.slice(0, 7);
 const itemName = id => (allItems().find(p => p.id === id) || { name: '삭제된 항목' }).name;
 function moveInScope(id, dir, scope, sv) {
   const ids = entries().filter(e => scope === 'g' ? gOf(e) === sv : e.method === sv).map(e => e.id);
@@ -442,7 +444,7 @@ function monthView() {
       <button data-sub="list" aria-pressed="${sub === 'list'}">체크리스트</button></div>`;
   const body = sub === 'list' ? listBody(list) : methodGrouped(list);
   const ym = mk(cur.y, cur.m);
-  const sp = S.spends.filter(s => s.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  const sp = S.spends.filter(s => spYm(s) === ym).sort((a, b) => b.date.localeCompare(a.date));
   const spList = sp.length ? `<div class="gt">지출 내역</div><div class="list">${sp.map(s => `<div class="row"><span class="tx"><span class="nm">${esc(s.memo || s.cat)}</span>
     <span class="sm">${s.date.slice(5).replace('-', '.')} · ${esc(itemName(s.item))} · ${esc(s.cat)} · ${esc(s.method)}</span></span>
     <span class="am">${won(s.amount)}원</span><button class="del" data-del="${s.id}" aria-label="지출 삭제">×</button></div>`).join('')}</div>` : '';
@@ -550,15 +552,16 @@ function assetsView() {
 
 function budgetView() {
   const ym = mk(cur.y, cur.m), all = entries().filter(isSpendable);
-  const rows = all.filter(e => S.budget[e.id]).map(e => ({ e, spent: sum(S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).map(x => x.amount)) }));
+  const rows = all.filter(e => S.budget[e.id]).map(e => ({ e, spent: sum(S.spends.filter(x => x.item === e.id && spYm(x) === ym).map(x => x.amount)) }));
   const others = all.filter(e => !S.budget[e.id]);
-  return `${topbar()}<div class="title"><h1>예산</h1><span>${cur.y}년 ${cur.m}월</span></div>
+  return `${topbar()}<div class="title"><h1>예산</h1></div>
+    <div class="catnav" style="margin-bottom:14px"><button data-go="-1" aria-label="이전 달">${chev('l')}</button><b>${cur.y}년 ${cur.m}월</b><button data-go="1" aria-label="다음 달">${chev('r')}</button></div>
     ${rows.length ? rows.map(({ e, spent }) => { const left = e.amount - spent, k = 'b:' + e.id;
-      const all = S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).sort((p, q) => q.date.localeCompare(p.date)), rec = all.slice(0, 5);
+      const all = S.spends.filter(x => x.item === e.id && spYm(x) === ym).sort((p, q) => q.date.localeCompare(p.date)), rec = all.slice(0, 5);
       return flipCard(k, `<div class="bcard front"><span class="bn">${esc(e.name)}${memoTag(k)}</span>
       <span class="bamt">${won(Math.abs(left))}<u>원 ${left < 0 ? '초과' : '남음'}</u></span>${bar(e.amount ? Math.min(1, spent / e.amount) : 0)}
       <span class="bs">${won(e.amount)}원 중 ${won(spent)}원 사용</span>
-      ${rec.length ? `<div class="brecent">${rec.map(x => `<div class="brow"><span class="bd">${x.date.slice(5).replace('-', '.')}</span><span class="bt">${esc(x.memo || x.cat)} <i class="tag">${esc(x.cat)}</i></span><span class="bm">${won(x.amount)}원</span></div>`).join('')}</div>` : '<span class="bs">아직 적은 지출이 없어요</span>'}
+      ${rec.length ? `<div class="brecent">${rec.map(x => `<div class="brow"><span class="bd">${x.date.slice(5).replace('-', '.')}</span><span class="bt">${esc(x.memo || x.cat)} <i class="tag">${esc(x.cat)}</i>${x.note ? `<small class="bnote">${esc(x.note)}</small>` : ''}</span><span class="bm">${won(x.amount)}원</span></div>`).join('')}</div>` : '<span class="bs">아직 적은 지출이 없어요</span>'}
       <div class="bact"><button type="button" class="baddbtn" data-open="spend-item" data-item="${e.id}">+ 지출 추가</button><button type="button" class="more" data-detail="${e.id}">${all.length > 5 ? `전체 ${all.length}건 ›` : '상세 ›'}</button></div></div>`, e.name, 'bcard'); }).join('') : '<p class="note">아직 예산 항목이 없어요. 아래에서 추가해 보세요.</p>'}
     ${others.length ? `<div class="gt">예산으로 추가</div><div class="chips">${others.map(e => `<button type="button" class="chip" data-budget-add="${e.id}">+ ${esc(e.name)}</button>`).join('')}</div>` : ''}`;
 }
@@ -567,7 +570,7 @@ function detailView() {
   const e = entries().find(x => x.id === detailId);
   if (!e) return `<button class="back" data-tab="back">${chev('l')}돌아가기</button><p class="note">삭제된 항목이에요.</p>`;
   const ym = mk(cur.y, cur.m), can = isSpendable(e) && !!S.budget[e.id];
-  const sp = S.spends.filter(x => x.item === e.id && x.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  const sp = S.spends.filter(x => x.item === e.id && spYm(x) === ym).sort((a, b) => b.date.localeCompare(a.date));
   const spent = sum(sp.map(x => x.amount)), left = e.amount - spent;
   return `<button class="back" data-tab="back">${chev('l')}돌아가기</button>
     <div class="title"><h1>${esc(e.name)}</h1><span>${cur.y}년 ${cur.m}월 · ${esc(e.method)}</span></div>
@@ -576,7 +579,7 @@ function detailView() {
         <div><span class="lbl">쓴 돈</span><b>${won(spent)}<u>원</u></b></div></div></section>
     ${can ? `<button class="addbtn" data-open="spend-item" data-item="${e.id}">이 예산에 지출 입력</button>` : `<p class="note">저축·투자 항목은 지출을 적지 않고 체크만 해요.</p>`}
     <div class="gt">지출 내역</div>
-    ${sp.length ? `<div class="list">${sp.map(x => `<div class="row"><span class="tx"><span class="nm">${esc(x.memo || x.cat)}</span>
+    ${sp.length ? `<div class="list">${sp.map(x => `<div class="row"><span class="tx"><span class="nm">${esc(x.memo || x.cat)}</span>${x.note ? `<span class="sm">${esc(x.note)}</span>` : ''}
       <span class="sm">${x.date.slice(5).replace('-', '.')} · ${esc(x.cat)} · ${esc(x.method)}</span></span>
       <span class="am">${won(x.amount)}원</span><button class="del" data-del="${x.id}" aria-label="지출 삭제">×</button></div>`).join('')}</div>` : `<p class="note">아직 적은 지출이 없어요.</p>`}
     <button class="ghost" data-budget-del="${e.id}">예산에서 빼기</button>`;
@@ -584,7 +587,7 @@ function detailView() {
 
 function catsView() {
   const ym = mk(cur.y, cur.m), pm = cur.m === 1 ? mk(cur.y - 1, 12) : mk(cur.y, cur.m - 1);
-  const tally = pre => { const by = {}; S.spends.filter(x => x.date.startsWith(pre)).forEach(x => { by[x.cat] = (by[x.cat] || 0) + x.amount; }); return by; };
+  const tally = pre => { const by = {}; S.spends.filter(x => spYm(x) === pre).forEach(x => { by[x.cat] = (by[x.cat] || 0) + x.amount; }); return by; };
   const by = tally(ym), prev = tally(pm), total = sum(Object.values(by));
   const names = S.cats.concat(Object.keys(by).filter(k => !S.cats.includes(k)));
   const rows = names.map(n => ({ n, a: by[n] || 0, p: prev[n] || 0, own: S.cats.includes(n) })).sort((x, y) => y.a - x.a);
@@ -688,6 +691,7 @@ function spendSheet() {
     <div class="handle"></div><h2>지출 입력</h2>
     <div class="field"><label for="f-date">날짜</label><input id="f-date" type="date" value="${f.date}"></div>
     <div class="field"><label for="f-name">내용</label><input id="f-name" type="text" placeholder="예) 점심, 택시" value="${esc(f.name)}" autocomplete="off"></div>
+    <div class="field"><label for="f-note">메모 (30자 이내)</label><input id="f-note" type="text" maxlength="30" placeholder="선택" value="${esc(f.note || '')}" autocomplete="off"></div>
     <div class="field"><label for="f-amt">금액</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0" value="${f.amount}"></div>
     <div class="field"><span>고정비(예산)</span>${chips(items.map(p => [p.name, p.id]), f.item, 'fitem')}</div>
     <div class="field"><span>분류</span>${chips(S.cats.map(c => [c, c]), f.cat, 'fcat')}</div>
@@ -790,7 +794,15 @@ function groupSheet() {
     ${f.old !== null ? `<button type="button" class="save dng" data-del-group="">구분 삭제</button>` : ''}</form></div>`;
 }
 
+let mcur = { ...cur }, bcur = { ...cur }, curGrp = 'm';
+function switchGrp(t) {
+  const g = (t === 'budget' || t === 'detail') ? 'b' : 'm';
+  if (g === curGrp) return;
+  if (curGrp === 'm') mcur = { ...cur }; else bcur = { ...cur };
+  cur = { ...(g === 'm' ? mcur : bcur) }; curGrp = g;
+}
 function render() {
+  switchGrp(tab);
   if (S.curYm !== mk(cur.y, cur.m)) { syncOut(); syncIn(mk(cur.y, cur.m)); }
   document.getElementById('nav').innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${svg(k)}<span>${l}</span></button>`).join('');
   document.getElementById('app').innerHTML = ({ month: monthView, assets: assetsView, lent: lentView, invest: investView, budget: budgetView, cats: catsView, wish: wishView, settings: settingsView, detail: detailView })[tab]();
@@ -802,6 +814,7 @@ function syncForm() {
   if (!sheet) return;
   const g = id => document.getElementById(id);
   if (g('f-name')) sheet.name = g('f-name').value;
+  if (g('f-note')) sheet.note = g('f-note').value.slice(0, 30);
   if (g('f-amt')) sheet.amount = g('f-amt').value;
   if (g('f-pay')) sheet.pay = g('f-pay').value;
   if (sheet.kind === 'income') sheet.rows = sheet.rows.map((r, i) => ({ n: (document.querySelector(`[data-inc-n="${i}"]`) || { value: r.n }).value, a: (document.querySelector(`[data-inc-a="${i}"]`) || { value: r.a }).value, d: (document.querySelector(`[data-inc-d="${i}"]`) || { value: r.d || '' }).value }));
@@ -891,13 +904,13 @@ document.addEventListener('click', ev => {
   if (d.open === 'spend-item') {
     const it = allItems().find(p => p.id === d.item);
     const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
-    if (it) sheet = { kind: 'spend', name: '', amount: '', item: it.id, cat: S.cats[0], method: it.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+    if (it) sheet = { kind: 'spend', name: '', note: '', amount: '', item: it.id, cat: S.cats[0], method: it.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
   }
   if (d.open === 'spend') {
     fabOpen = false;
     const first = spendItems()[0];
     const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
-    sheet = { kind: 'spend', name: '', amount: '', item: first.id, cat: S.cats[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
+    sheet = { kind: 'spend', name: '', note: '', amount: '', item: first.id, cat: S.cats[0], method: first.method, date: isNow ? todayStr() : mk(cur.y, cur.m) + '-01' };
   }
   if (sheet && (d.fsrc !== undefined || d.fctype !== undefined || d.fbudget !== undefined || d.fday !== undefined || d.fmethod !== undefined || d.fgroup !== undefined || d.fitem !== undefined || d.fcat !== undefined)) {
     syncForm();
@@ -933,7 +946,7 @@ function quickAdd(text) {
   const isNow = cur.y === now.getFullYear() && cur.m === now.getMonth() + 1;
   let date = mk(cur.y, cur.m) + '-01';
   if (isNow) { const d = new Date(now); if (/어제/.test(clean)) d.setDate(d.getDate() - 1); date = mk(d.getFullYear(), d.getMonth() + 1) + '-' + String(d.getDate()).padStart(2, '0'); }
-  S.spends.push({ id: 's' + Date.now(), item: item.id, amount, cat, method: item.method, date, memo });
+  S.spends.push({ id: 's' + Date.now(), item: item.id, amount, cat, method: item.method, date, memo, ym: mk(cur.y, cur.m) });
   save(); render(); toast(`${memo} ${won(amount)}원을 ${item.name}에 추가했어요`);
 }
 document.addEventListener('submit', ev => {
@@ -996,7 +1009,7 @@ document.addEventListener('submit', ev => {
   }
   if (sheet.kind === 'spend') {
     if (!amount || !sheet.item || !sheet.date) return;
-    S.spends.push({ id: 's' + Date.now(), item: sheet.item, amount, cat: sheet.cat, method: sheet.method, date: sheet.date, memo: name });
+    S.spends.push({ id: 's' + Date.now(), item: sheet.item, amount, cat: sheet.cat, method: sheet.method, date: sheet.date, memo: name, note: (sheet.note || '').slice(0, 30), ym: mk(cur.y, cur.m) });
     sheet = null; save(); render(); return;
   }
   if (!name || !amount) return;
